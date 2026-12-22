@@ -3,6 +3,11 @@
 main>.stage{padding-inline:0} /* stage and desks bring their own margins */
 .podium{position:sticky;top:0;z-index:1;height:var(--podium);overflow:clip;background:var(--noc)}
 .podium-platno{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* The invitation in the dark. It stands where the logo writes itself once the power is on. stage.js sets --logo-y and --stred. */
+.podium-vyzva{position:absolute;left:var(--stred,50%);top:var(--logo-y,40%);width:min(64%,900px);transform:translate(-50%,-50%);text-align:center;transition:opacity .25s,visibility 0s .25s}
+main .podium-vyzva h2{font-size:clamp(32px,4.6vw,76px)}
+.podium-vyzva p{margin-top:12px;font-size:clamp(16px,1.5vw,22px);line-height:1.35;text-wrap:balance}
+.podium.proud .podium-vyzva{opacity:0;visibility:hidden}
 /* Stage box. stage.js sets --box (px) and --cara (line width of the drawing). */
 .stagebox{position:absolute;left:var(--box-x,12px);bottom:var(--box-y,6px);width:var(--box,96px);height:var(--box,96px);display:grid;place-items:center;
   border:var(--cara,6px) solid var(--zluta);border-radius:calc(var(--box,96px)*.16);background:#1f1d1b}
@@ -18,4 +23,4 @@ main>.stage{padding-inline:0} /* stage and desks bring their own margins */
 @media(max-width:760px){.stage{--podium:max(220px,38svh)}}
 /* phone on its side: a lower stage, so a whole desk fits underneath (pulty.css) */
 @media(max-height:480px) and (min-width:560px){.stage{--podium:max(130px,40svh)}}
-@media(prefers-reduced-motion:reduce){.stagebox-vyzva{animation:none}}
+@media(prefers-reduced-motion:reduce){.stagebox-vyzva{animation:none}.podium-vyzva{transition:none}}

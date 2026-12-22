@@ -6,9 +6,10 @@ Originals (large JPEGs, git-ignored) live in obsah/originaly/.
 
 What it does:
   1. Makes responsive WebP sizes in foto/<name>-<width>.webp for every photo in akce.json
-     and for the team portraits (TYM below). Up-to-date outputs are skipped.
-  2. Renders the events as static HTML (works without JavaScript) between the markers
-     <!-- akce:start --> and <!-- akce:end --> in index.html.
+     that is shown and for the team portraits (TYM below). Up-to-date outputs are skipped.
+  2. Renders the whole portfolio section as static HTML (works without JavaScript) between the
+     markers <!-- akce:start --> and <!-- akce:end --> in index.html, with its style and script.
+     An event with "zobrazit": false is skipped. With no event left nothing is rendered at all.
 
 Usage:  python3 tools/akce.py          (from anywhere)
 Needs:  ImageMagick (`magick`) with WebP support. Python standard library only.
@@ -130,20 +131,32 @@ def udalost(a):
             f'  <ul class="{tridy}" role="list">\n    ' + "\n    ".join(polozky) + "\n  </ul>\n</article>")
 
 
+def sekce(akce):
+    if not akce:
+        return ""
+    return ('  <link rel="stylesheet" href="css/galerie.css">\n'
+            '  <section id="akce" class="akce">\n'
+            '    <div class="akce-hlava"><h2>Portfolio akcí</h2></div>\n'
+            + "\n".join(udalost(a) for a in akce) +
+            '\n  </section>\n'
+            '  <script type="module" src="js/obsah.js"></script>\n')
+
+
 def main():
     for soubor, sirky in TYM.items():
         vyrob(soubor, sirky)
     data = json.loads((ROOT / "obsah" / "akce.json").read_text(encoding="utf-8"))
-    bloky = "\n".join(udalost(a) for a in data["akce"])
+    videt = [a for a in data["akce"] if a.get("zobrazit", True)]
+    blok = sekce(videt)
     cesta = ROOT / "index.html"
     src = cesta.read_text(encoding="utf-8")
     novy, n = re.subn(r"(<!-- akce:start -->).*?(<!-- akce:end -->)",
-                      lambda m: f"{m.group(1)}\n{bloky}\n{m.group(2)}", src, flags=re.S)
+                      lambda m: f"{m.group(1)}\n{blok}  {m.group(2)}", src, flags=re.S)
     if n != 1:
         sys.exit("index.html needs exactly one <!-- akce:start --> ... <!-- akce:end --> pair.")
     if novy != src:
         cesta.write_text(novy, encoding="utf-8")
-    print(f"{len(data['akce'])} events rendered into index.html")
+    print(f"{len(videt)} of {len(data['akce'])} events rendered into index.html")
 
 
 if __name__ == "__main__":

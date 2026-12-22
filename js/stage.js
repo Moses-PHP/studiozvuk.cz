@@ -45,7 +45,8 @@ function kloub(ax, ay, bx, by, l1, l2, strana) {
 export function init({ klid }) {
   const pod = document.getElementById('podium'), sekce = document.getElementById('stage');
   if (!pod) return { tik() {} };
-  pod.insertAdjacentHTML('beforeend', `<canvas class="podium-platno" role="img" aria-label="Kreslené pódium s kapelou, aparaturou a světly. Reaguje na zvukový a světelný pult."></canvas>
+  pod.insertAdjacentHTML('beforeend', `<canvas class="podium-platno" role="img" aria-label="Kreslené pódium s kapelou, aparaturou, světly a publikem. Reaguje na zvukový a světelný pult."></canvas>
+    <div class="podium-vyzva"><h2>Zapojte pódium</h2><p>Stačí posunout stránku ještě kousek níž.</p></div>
     <div class="stagebox"><span class="stagebox-vyzva"></span><span class="stagebox-vyzva"></span><i class="zdirka" data-zdirka="stage"></i><span class="stagebox-led"></span></div>`);
   const platno = kamera.platno = pod.querySelector('canvas'), hl = platno.getContext('2d', { alpha: false });
   const novy = () => { const p = document.createElement('canvas'); return [p, p.getContext('2d')]; };
@@ -55,7 +56,11 @@ export function init({ klid }) {
   // --- state
   let W = 0, m = 1, dpr = 1, kvalita = 1, sirka = 0, vyska = 0, R = null, viditelne = false, preskoceno = false;
   let cas = 0, proud = 0, faze = 0, sykani = 0, posun = 0, pomaly = 0, plynule = 0, zkuseno = false, nacita = false, kresliDo = 0, podpis = '', minuleBici = 0;
-  let predstaveni = 0, soustred = 0, naraz1 = 0, klep = 0, dav = 0, odpocet = 0, osvetlovac = false, kameraCas = 0;   // show level, heads on the drummer, burst on beat one, sticks up, crowd
+  let predstaveni = 0, soustred = 0, naraz1 = 0, klep = 0, odpocet = 0, osvetlovac = false, kameraCas = 0;   // show level, heads on the drummer, burst on beat one, sticks up
+  let slava = 0, naMiste = 0, sladeno = 0, rozladeno = 9, poslednitakt = -1, nabito = true;   // cheer at power-up, time the stage waits on screen; how long everything has been right, bar counter, cannons loaded
+  const slys = { bici: 0, basa: 0, kytara: 0, zpev: 0 };             // how well the fans hear their instrument in the mix
+  const ZAKLAD = { ...show.fader };                                  // default faders = a balanced mix
+  let lide = [], papirky = [];
   const vid = { bici: 1, basa: 1, kytara: 1, zpev: 1, hlavni: 1 };   // channel open, 0 = dim outline
   const hra = { bici: 0, basa: 0, kytara: 0, zpev: 0 };              // the musician is playing
   const uro = { bici: 0, basa: 0, kytara: 0, zpev: 0, hlavni: 0, nizke: 0, ruka: 0 };
@@ -290,7 +295,8 @@ export function init({ klid }) {
         if (p <= 0) return; if (p < 1) c.setLineDash([l.l * p, l.l + 90]);
         c.lineWidth = l.studio ? 11 : SZ.logo.sw; c.lineCap = l.studio ? 'butt' : 'round'; c.strokeStyle = barva || plna; c.stroke(l.p); if (p < 1) c.setLineDash([]);
       });
-      if (proud < 2) kresba(rgb(TLUM.map(q => q * .6))); kresba(); c.lineCap = 'round';
+      if (proud > .3 && proud < 2) kresba(rgb(mix(NOC, TLUM.map(q => q * .6), usek(.3, .7)))); kresba();   // before that the invitation stands here
+      c.lineCap = 'round';
     });
   }
 
@@ -386,22 +392,59 @@ export function init({ klid }) {
       c.globalAlpha = .5 * dym * svetlo; c.fillStyle = vzorH; c.fillRect(0, 0, W / zv + 512, 256); c.globalCompositeOperation = 'source-over'; c.restore();
     }
     portal(p0, bl);
-    if (dav > .01) publikum();
+    if (papirky.length) kresliPapirky();
+    publikum();
     kamera.snimek++;
   }
 
-  // The audience comes in with the count-in and jumps along; heads and arms seen from behind, from the desk.
-  function publikum() {
-    const n = Math.ceil(W / 118), kr = W / n, z = klid.matches ? 0 : 1, sila = omez(uro.hlavni * 1.3 + .25) * vid.hlavni, tma = [11, 10, 10];
+  // The audience, seen from behind, from the desk. It waits in the dark, cheers when the power comes, and then everybody follows
+  // one instrument: who hears it well in the mix puts the arms up. A light passing over a head or a blinder does the same,
+  // with or without sound, so the whole house up means a balanced mix and lights in use.
+  function obsad() {
+    const n = Math.ceil(W / 118), kr = W / n, jmena = Object.keys(slys); lide = [];
     for (const rada of [0, 1]) for (let i = 0; i <= n; i++) {
-      const o = zlomek(sin(i * 12.9898 + rada * 78.233) * 43758.5453), q = zlomek(o * 7.13), x = (i + (rada ? 0 : .5)) * kr + (o - .5) * 40;
-      const p = zlomek(show.doba - o * .12), hop = 4 * p * (1 - p) * (9 + 13 * q) * sila * predstaveni * z, r = 23 + 5 * o;
-      const y = H - 6 + rada * 22 - q * 12 + (1 - ven(dav)) * (120 + 60 * o) - hop, ruce = hladce(predstaveni * 1.2 - o * .2) * (.45 + .55 * sila);
-      const barva = rgb(mix(TLUM, hlavy[Math.round(x / W * (hlavy.length - 1))]?.barva ?? SEDA, .75 * svetlo * (rada ? .75 : .45)));
+      const o = zlomek(sin(i * 12.9898 + rada * 78.233) * 43758.5453), q = zlomek(o * 7.13), w = zlomek(o * 31.7);
+      lide.push({ rada, o, q, x: (i + (rada ? 0 : .5)) * kr + (o - .5) * 40, r: 23 + 5 * o, fan: jmena[(i * 3 + rada * 2 + (i >> 2)) % 4], prah: .14 + .54 * w, ruce: 0, zajem: 0, svit: 0 });
+    }
+  }
+  function ozivPublikum(dt, zije) {
+    const s = show.svetla, hl0 = omez(show.fader.hlavni * 1.7), z = klid.matches ? 0 : 1; let nej = .001; const pomer = {};
+    for (const k in slys) nej = max(nej, pomer[k] = show.mute[k] ? 0 : show.fader[k] / (ZAKLAD[k] || .75));
+    for (const k in slys) slys[k] += ((zije ? hladce((pomer[k] / nej - .3) / .45) * hl0 : 0) - slys[k]) * krok(dt, .25);
+    const svetla = s.blackout ? 0 : omez(s.intenzita * 1.2) * (osvetlovac ? 1 : .3) * (s.pohyb === 'stoji' ? .7 : 1);
+    for (const p of lide) {
+      let sv = 0; for (const h of hlavy) if (h.sila > .01) { const d = (h.tx - p.x) / (h.rx + 26); sv += h.sila * exp(-d * d) * hladce((h.ty - 545) / 55); }
+      p.svit += (omez(sv) - p.svit) * krok(dt, .12);
+      const cil = slys[p.fan] * (.5 + .3 * svetla) + .85 * p.svit + 1.1 * blinder.v + 1.3 * slava;
+      p.zajem += (omez(cil) - p.zajem) * krok(dt, cil > p.zajem ? .12 + .14 * p.o : .5);
+      p.ruce = z ? hladce((p.zajem - p.prah) / .22) : zije && slys[p.fan] > .5 && p.prah < .5 ? 1 : 0;
+    }
+    // Everything heard, lights in use and held for a while: paper from both sides on the next bar, once per achievement.
+    const vse = zije && osvetlovac && svetla > .45 && min(...Object.values(slys)) > .72;
+    sladeno = vse ? sladeno + dt : 0; rozladeno = vse ? 0 : rozladeno + dt; if (rozladeno > 1.5) nabito = true;
+    const takt = Math.floor(show.doba / 4); if (takt !== poslednitakt) { poslednitakt = takt; if (nabito && sladeno > 1.6 && z) { nabito = false; vystrel(); } }
+    for (const k of papirky) { const b = exp(-dt * k.odpor * (k.vy > 0 ? 2.4 : 1)); k.vx *= b; k.vy = k.vy * b + 640 * dt; k.x += (k.vx + sin(k.f * .6) * 46) * dt; k.y += k.vy * dt; k.f += k.o * dt; }
+    if (papirky.length && papirky.every(k => k.y > H + 30)) papirky = [];
+  }
+  function vystrel() {
+    const n = Math.round(omez(W / 11, 70, 150)), [l, r] = R.portal, barvy = [...show.svetla.barvy.map(hex), BILA, ZLUTA], q = Math.random;
+    papirky = Array.from({ length: n }, (_, i) => { const st = i % 2 ? -1 : 1, sila = .45 + .55 * q(); return { x: st > 0 ? l + 24 : r - 24, y: PATA - 20, vx: st * (60 + q() * .62 * (r - l)) * sila, vy: -(1050 + 500 * q()) * sila, odpor: 1.3 + .7 * q(), f: q() * 6, o: 5 + 6 * q(), s: q() * 6, d: 13 + 10 * q(), barva: barvy[i % barvy.length] }; });
+  }
+  function kresliPapirky() {
+    const sv = .3 + .7 * svetlo;
+    for (const k of papirky) { const a = k.s + k.f * .35, d = k.d * abs(cos(k.f)) * .5, w = 5 + 5 * abs(sin(k.f * .7 + k.s)); cara([k.x - cos(a) * d, k.y - sin(a) * d, k.x + cos(a) * d + .01, k.y + sin(a) * d], w, rgb(mix(NOC, k.barva, sv))); }
+  }
+  function publikum() {
+    const z = klid.matches ? 0 : 1, tma = [11, 10, 10], takt = show.hraje ? show.doba : cas * 1.9;
+    for (const { rada, o, q, x: x0, r, fan, ruce, zajem, svit } of lide) {
+      const p = zlomek(takt - o * .12), hop = 4 * p * (1 - p) * (6 + 17 * q) * hladce(zajem * 1.5 - .25) * z;
+      const x = x0 + sin(cas * (.5 + .4 * q) + o * 9) * 3 * z, y = H - 6 + rada * 22 - q * 12 + sin(cas * 1.3 + o * 20) * 1.2 * z - hop;
+      const svetlem = mix(hlavy[Math.round(omez(x / W) * (hlavy.length - 1))]?.barva ?? SEDA, KANALY[fan], .6 * slys[fan]);
+      const barva = rgb(mix(TLUM, svetlem, omez(svetlo * ((rada ? .3 : .2) + .6 * ruce) + .35 * svit)));
       const casti = [[[x, y], r * 2 - 6], [[x - r * 1.15, y + r * 2.3, x + r * 1.15, y + r * 2.3], r * 1.5]];
-      // two arms up, a fist or nothing
-      const kyv = sin(show.doba * Math.PI + o * 6) * 7 * predstaveni * z;
-      if (q > .3) for (const st of q > .62 ? [-1, 1] : [o > .5 ? 1 : -1]) { const tah = q > .62 ? 1 : .8 + .2 * cos(show.doba * TAU) * z; casti.push([[x + st * r * 1.3, y + r * 2, x + st * r * 2 + kyv * .4, y + r * .75 - 6 * ruce, x + st * r * 1.55 + kyv, y + r * 1.4 - r * 3.7 * ruce * tah], 11], [[x + st * r * 1.55 + kyv, y + r * 1.2 - r * 3.7 * ruce * tah], 17]); }
+      // two arms up, or a fist
+      const kyv = sin(takt * Math.PI + o * 6) * 7 * ruce * z;
+      for (const st of q > .45 ? [-1, 1] : [o > .5 ? 1 : -1]) { const tah = q > .45 ? 1 : .8 + .2 * cos(takt * TAU) * z, ry = y + r * 1.4 - r * 3.7 * ruce * tah; casti.push([[x + st * r * 1.3, y + r * 2, x + st * r * 2 + kyv * .4, y + r * .75 - 6 * ruce, x + st * r * 1.55 + kyv, ry], 11], [[x + st * r * 1.55 + kyv, ry - r * .2], 17]); }
       for (const [b, w] of casti) cara(b, w + 7, barva); for (const [b, w] of casti) cara(b, w, rgb(tma));
     }
   }
@@ -448,7 +491,8 @@ export function init({ klid }) {
     }
     R = o; const krai = siroke ? q - 215 : o.pole[1][0] - st - 46 * o.pole[1][2] - 36;
     hlavy = Array.from({ length: o.hlav }, (_, i) => ({ i, x: st + lerp(-krai, krai, i / (o.hlav - 1)), y: 104, barva: hlavy[i]?.barva || hex(show.svetla.barvy[i % show.svetla.barvy.length]) }));
-    const s = pod.style; s.setProperty('--box', boxPx.toFixed(1) + 'px'); s.setProperty('--cara', (o.L * m).toFixed(1) + 'px'); s.setProperty('--box-x', ((siroke ? l - box + 8 : okraj) * m).toFixed(1) + 'px'); s.setProperty('--box-y', max(5, 5 * m).toFixed(1) + 'px');
+    obsad();
+    const s = pod.style; s.setProperty('--logo-y', (o.logo[1] / H * 100).toFixed(1) + '%'); s.setProperty('--stred', (st / W * 100).toFixed(2) + '%'); s.setProperty('--box', boxPx.toFixed(1) + 'px'); s.setProperty('--cara', (o.L * m).toFixed(1) + 'px'); s.setProperty('--box-x', ((siroke ? l - box + 8 : okraj) * m).toFixed(1) + 'px'); s.setProperty('--box-y', max(5, 5 * m).toFixed(1) + 'px');
   }
   function velikost() {
     if (!sirka || !vyska) return; m = vyska / H; W = sirka / m;
@@ -457,9 +501,10 @@ export function init({ klid }) {
     rozlozeni(); podpis = '';
   }
   new ResizeObserver(z => { const q = z[z.length - 1].contentRect; if (abs(q.width - sirka) < .5 && abs(q.height - vyska) < .5) return; sirka = q.width; vyska = q.height; velikost(); if (viditelne) kresli(); }).observe(pod);
-  new IntersectionObserver(z => { const q = z[z.length - 1]; viditelne = q.isIntersecting; pod.classList.toggle('mimo', !viditelne); if (!viditelne && maProud()) proud = KONEC; }).observe(pod);
+  new IntersectionObserver(z => { const q = z[z.length - 1]; viditelne = q.isIntersecting; pod.classList.toggle('mimo', !viditelne); if (maProud()) { if (!viditelne) proud = KONEC; } else if (viditelne) proud = 0; }).observe(pod);
   // Loaded below the stage: no cable show to wait for, just be on.
   if (sekce) { const po = new IntersectionObserver(z => { const q = z[0]; if (q.boundingClientRect.top < -40) { preskoceno = true; proud = KONEC; } po.disconnect(); }); po.observe(sekce); }
+  if (sekce) new IntersectionObserver(z => pod.classList.toggle('nahore', z.at(-1).isIntersecting), { rootMargin: '0px 0px -99% 0px' }).observe(sekce);   // the stage sits at the top of the screen
   const KONEC = 2.6, maProud = () => show.zapojeno || preskoceno || klid.matches;
 
   // whoever touches the lighting desk gets the full light, band or no band
@@ -468,21 +513,26 @@ export function init({ klid }) {
 
   // --- one step of the show
   function stav(t, dt) {
-    dt = max(0, dt); const U = {}; for (const k in show.uroven) U[k] = klid.matches ? 0 : omez(show.uroven[k]);
+    dt = max(0, dt); const kl = klid.matches ? 0 : 1, U = {}; for (const k in show.uroven) U[k] = klid.matches ? 0 : omez(show.uroven[k]);
     // Without sound the stage stands by: band at rest, half the light, slow drift. The count-in turns all heads to the drummer
     // and ends in the dark; on beat one everything comes at once.
     const minule = odpocet; odpocet = show.hraje ? show.odpocet : 0; const nastup = odpocet > 1, tma = odpocet > 0 && !nastup, zije = show.hraje && !odpocet;
     const jedna = minule > 0 && zije; if (jedna) naraz1 = 1; naraz1 *= exp(-dt / .9); if (naraz1 < .004) naraz1 = 0;
     predstaveni += ((zije ? 1 : 0) - predstaveni) * krok(dt, zije ? .1 : .6); soustred += ((nastup ? 1 : 0) - soustred) * krok(dt, nastup ? .28 : .1);
-    klep += ((nastup || odpocet > .75 ? 1 : 0) - klep) * krok(dt, .09); dav += ((zije ? 1 : odpocet ? .5 : 0) - dav) * krok(dt, zije ? .12 : .55);
+    klep += ((nastup || odpocet > .75 ? 1 : 0) - klep) * krok(dt, .09);
     const s = show.svetla, zap = maProud(); cas = klid.matches ? 0 : cas + dt; pod.classList.toggle('proud', zap);
-    proud = klid.matches ? KONEC : omez(proud + (zap ? dt : -dt * 3), 0, KONEC);
+    // The camera further up the page films the stage before the visitor plugs it in; that picture is always lit.
+    const naKameru = show.kamera && !viditelne && !zap, bylo = proud; proud = klid.matches || naKameru ? KONEC : omez(proud + (zap ? dt : -dt * 3), 0, KONEC);
+    // the last hit of the power-up: full light, blinders, the crowd goes up
+    if (bylo < 2.05 && proud >= 2.05 && zap && viditelne && kl) { slava = naraz1 = 1; cinely.forEach((q, i) => { q[1] += i % 2 ? -1 : 1; }); } slava *= exp(-dt / 1.5); if (slava < .004) slava = 0;
+    // should the cable never arrive, the show must go on
+    if (!zap && viditelne) { naMiste = pod.classList.contains('nahore') ? naMiste + dt : 0; if (naMiste > 4) preskoceno = true; }
     const hl0 = show.mute.hlavni ? 0 : show.fader.hlavni;
     for (const k in vid) { const f = show.mute[k] ? 0 : show.fader[k]; vid[k] += (omez(f * 1.6) - vid[k]) * krok(dt, .12); }
     for (const k in hra) hra[k] += (((zije || tma && (k !== 'bici' || odpocet < .4)) && !show.mute[k] && show.fader[k] > .02 && hl0 > .02 && !klid.matches ? 1 : 0) - hra[k]) * krok(dt, .28);
     // each channel moves in its own manner: attack, release
     const nab = (k, cil, a, r) => { uro[k] += (cil - uro[k]) * krok(dt, cil > uro[k] ? a : r); };
-    const kl = klid.matches ? 0 : 1; nab('bici', U.bici * kl, .008, .12); nab('basa', U.basa * kl, .11, .45); nab('kytara', U.kytara * kl, .012, .22); nab('zpev', U.zpev * kl, .05, .16); nab('ruka', U.zpev * kl, .22, .5); nab('hlavni', U.hlavni * kl, .015, .14); nab('nizke', max(U.bici, U.basa * .7) * kl, .012, .16);
+    nab('bici', U.bici * kl, .008, .12); nab('basa', U.basa * kl, .11, .45); nab('kytara', U.kytara * kl, .012, .22); nab('zpev', U.zpev * kl, .05, .16); nab('ruka', U.zpev * kl, .22, .5); nab('hlavni', U.hlavni * kl, .015, .14); nab('nizke', max(U.bici, U.basa * .7) * kl, .012, .16);
     // cymbals and hair are springs, kicked by what is played
     const naraz = odpocet ? 0 : max(omez((U.bici - minuleBici) * 2.2) * kl, jedna ? .9 : 0); minuleBici = U.bici;
     cinely.forEach((q, i) => { if (naraz > .12) q[1] += naraz * [1.5, 1.1, .8][i] * (i % 2 ? -1 : 1); for (let j = 0; j < 2; j++) { q[1] += (-q[0] * 330 - q[1] * 3.2) * dt / 2; q[0] = omez(q[0] + q[1] * dt / 2, -.2, .2); } });
@@ -494,14 +544,15 @@ export function init({ klid }) {
     hlavy.forEach((h, i) => { h.barva = mix(h.barva, hex(s.barvy[i % s.barvy.length]), krok(dt, .3)); });
     rytmus.krok(s.doRytmu && zije && kl ? .6 + .4 * omez(show.puls) : 1, dt, .035, .2);
     brana.cas += dt; rytmus.brana.cas += dt;
-    jas.krok(s.blackout || tma ? 0 : omez(s.intenzita) * (nastup ? .5 : plne ? 1 : .5), dt, zije ? .05 : .35, tma || s.blackout ? .08 : .4); blinder.krok(proud >= KONEC * .5 && !s.blackout ? omez(s.blinder) : 0, dt, .09, .34);
+    jas.krok(s.blackout || tma ? 0 : omez(s.intenzita) * (nastup ? .5 : plne || slava > .12 ? 1 : .5), dt, zije ? .05 : .35, tma || s.blackout ? .08 : .4); blinder.krok(proud >= KONEC * .5 && !s.blackout ? max(omez(s.blinder), slava > .8 ? .7 : 0) : 0, dt, .09, .34);
+    ozivPublikum(dt, zije && proud > 1.9);
   }
   // Where to look at a member of the band, in pixels of the canvas: centre and height of the shot.
   kamera.zaber = kdo => { if (!R) return null; const [x, y, s] = R[kdo], k = m * dpr; return { x: x * k, y: (y - s * (kdo === 'bici' ? 140 : 150)) * k, v: 290 * s * k }; };
   return {
     tik(t, dt) {
       stav(t, dt); if (!R) return;
-      if (!viditelne) { // only the camera display down the page is watching, at the pace of video
+      if (!viditelne) { // only the camera display up the page is watching, at the pace of video
         if (!show.kamera || klid.matches && kamera.snimek) return;
         if ((kameraCas += dt) < .037 && kamera.snimek) return;
         kameraCas = 0; kresli(); return;

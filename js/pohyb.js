@@ -31,6 +31,9 @@ export const pohyb = {
   signalRozestup: 460,    // px between two beats on the cable
   signalDelka: 58,        // px
   signalVydut: .16,       // swelling of the cable around the signal
+  klidRozestup: 1150,     // px between two quiet marks while nothing plays
+  klidRychlost: 430,      // px/s of those marks
+  skok: 1.1,              // screens; after a longer jump the plug starts this far away
   pobidka: 230,           // px/s, nudge of the resting plug on the first screen
   pobidkaPo: 4.2,         // s
 };
@@ -69,6 +72,8 @@ const POPISY = {
   signalRozestup: ['Rozestup dob (px)', 200, 1000, 10, 'Signál v kabelu'],
   signalDelka: ['Délka signálu (px)', 10, 160, 2],
   signalVydut: ['Vyboulení kabelu', 0, .5, .01],
+  klidRozestup: ['Rozestup značek v klidu (px)', 500, 2500, 50],
+  klidRychlost: ['Rychlost značek v klidu (px/s)', 100, 900, 10],
 };
 
 const zprava = co => document.dispatchEvent(new CustomEvent('ladeni', { detail: co }));

@@ -1,8 +1,9 @@
 {
-  "_napoveda": "Seznam akcí od nejnovější. datum je RRRR-MM-DD. Fotky: soubor leží v obsah/originaly/, první fotka je hlavní (velká přes celou šířku, pokud je na šířku). Po úpravě spusťte: python3 tools/akce.py",
+  "_napoveda": "Seznam akcí od nejnovější. datum je RRRR-MM-DD. Fotky: soubor leží v obsah/originaly/, první fotka je hlavní (velká přes celou šířku, pokud je na šířku). Akce se \"zobrazit\": false se na webu neukáže; když není vidět žádná, zmizí celé portfolio. Po úpravě spusťte: python3 tools/akce.py",
   "akce": [
     {
       "id": "endee-zluty-pes-2024",
+      "zobrazit": false,
       "nazev": "ENDEE – Žlutý Pes Pardubice",
       "misto": "Pardubice",
       "datum": "2024-05-03",

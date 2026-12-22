@@ -21,6 +21,8 @@
 
 /* ---- stations: parts appear when the cable gets there ---- */
 .stanice{width:100%;margin-inline:auto}
+/* the drawing grows upwards from the bottom line, the moving head is included in the height */
+.stanice[data-stanice=aparatura]{aspect-ratio:460/700;max-width:min(460px,48svh)}
 .stanice[data-stanice=mikrofon]{aspect-ratio:290/360;max-width:290px}
 .stanice[data-stanice=kamera]{aspect-ratio:540/355;max-width:540px}
 /* beside the text there has to be room for the arch the cable makes on its way out */
@@ -29,6 +31,7 @@
 .je>.kab-dil{opacity:1;transition-delay:.3s}
 .kab-skok{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.5,0,.8,.4)}
 .je>.kab-skok{transform:none;transition:transform .65s var(--pruzne)}
+.kab-stoj{transform-origin:50% 100%}
 .kab-d1{transform-origin:0 50%}.je>.kab-d1{transition-delay:.34s}.je>.kab-d2{transition-delay:.42s}.je>.kab-d3{transition-delay:.58s}
 .kab-vetev{stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden;transition:stroke-dashoffset .3s ease-in,visibility 0s .3s}
 .je>.kab-vetev{stroke-dashoffset:0;visibility:visible;transition:stroke-dashoffset .75s cubic-bezier(.4,0,.2,1)}

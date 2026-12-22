@@ -1,7 +1,7 @@
-// The stations further down the page, in use: the microphone lets the voice be heard alone, the camera films the stage
-// with the visitor's own lights, and the last plug switches on the floor lights around the phone number.
+// The stations of the cable, in use: the microphone lets the voice be heard alone, the camera films the stage
+// (standing by until somebody starts it, later with the visitor's own lights), and the last plug switches on the floor lights around the phone number.
 import { show } from './show.js';
-import { skladba } from './zvuk.js';
+import { skladba, priprav } from './zvuk.js';
 import { kamera } from './stage.js';
 
 const { min, max, sin, exp, abs } = Math;
@@ -42,6 +42,16 @@ function mikrofon() {
   show.on('zmena', d => { if (d.klic === 'skladba') popis(); });
   vidi(st.closest('section'), je => { if (!je && show.solo && !nacita) { show.solo = null; popis(); } });   // the band comes back once the microphone is out of sight
   popis();
+  // This is now the first place where the band can be started. Get the sound ready once the visitor stops here, not while
+  // the page is moving.
+  let je = false, stoji = 0, hnulo = false, hotovo = false;
+  vidi(st, q => { je = q; }, { threshold: .5 });
+  addEventListener('scroll', () => { hnulo = true; }, { passive: true });
+  return (t, dt) => {
+    if (hotovo || !je) return;
+    stoji = hnulo ? 0 : stoji + dt; hnulo = false;
+    if (stoji > .7) { hotovo = true; priprav(); }
+  };
 }
 
 function natacime(klid) {

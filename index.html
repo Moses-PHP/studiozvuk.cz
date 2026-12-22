@@ -38,7 +38,6 @@
 <link rel="stylesheet" href="css/obsah.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="js/hlavni.js"></script>
-<script type="module" src="js/obsah.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,35 +62,16 @@
   <section id="uvod" class="uvod">
     <div class="uvod-logo" id="logo"><noscript><svg class="logo" viewBox="0 0 700 583" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Studio Zvuk"><g stroke-width="49"><path d="M25 44L35 24.5H200L34 371H200"/><path d="M200 173L267 371L391 173V302A69.5 69.5 0 0 0 530 302V24.5"/><path d="M530 300L675 173"/><path d="M585 252L675 371"/></g><g stroke-width="9" stroke-linecap="butt" stroke-linejoin="miter"><path d="M95.500 435C80 433.500 65 433 50 433C25 433 14 440 14 466C14 490 22 499 38 502.500L74 508C92 511 98 520 98 542C98 565 95 577 70 577.500C50 578 30 577 12 575.500"/><path d="M120.500 435H231.500M176 435V579"/><path d="M261.500 431V525C261.500 560 275 578 308 578C341 578 355.500 560 355.500 525V431"/><path d="M405.500 579V435M401.500 435L446 433.500C487 433 502 460 502 507C502 555 487 577.500 450 577L401.500 575"/><path d="M547.500 431V579"/><path d="M644.500 433C680 433 695.500 455 695.500 505C695.500 555 680 578 644.500 578C609 578 593 555 593 505C593 455 609 433 644.500 433Z"/></g></svg></noscript></div>
     <div class="uvod-text"><h1>Zvučíme a svítíme</h1><p>Koncerty, festivaly a další akce. Od malého klubu po velké venkovní pódium.</p>
-    <a class="tlacitko" href="tel:+420774743717">Zavolat 774 743 717</a></div>
+    <div class="uvod-akce"><a class="tlacitko" href="tel:+420774743717">Zavolat 774 743 717</a>
+    <a class="uvod-pult" href="#stage"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 3V23M13 3V23M21 3V23"/><path class="cap" d="M3.500 16H6.500"/><path class="cap" d="M11.500 8H14.500"/><path class="cap" d="M19.500 13H22.500"/></svg>Zkusit si to za pultem</a></div></div>
   </section>
 
-  <section id="stage" class="stage">
-    <div class="podium" id="podium"></div>
-    <div class="pult pult-zvuk" id="pult-zvuk"></div>
-    <div class="pult pult-svetla" id="pult-svetla"></div>
-  </section>
+  <section id="zvucime" class="sluzba obracene zvucime"><div class="stanice" data-stanice="aparatura"></div>
+    <div><h2>Přivezeme zvuk i světla</h2><p>Techniku na místě postavíme, zapojíme a&nbsp;vyzkoušíme. Po celou akci ji také obsluhujeme.</p></div></section>
 
-  <section id="akce" class="akce">
-    <div class="akce-hlava"><h2>Portfolio akcí</h2></div>
-    <!-- Rendered from obsah/akce.json by tools/akce.py: do not edit between the markers. -->
-    <!-- akce:start -->
-<article class="udalost" id="endee-zluty-pes-2024" aria-labelledby="endee-zluty-pes-2024-n" data-nazev="ENDEE – Žlutý Pes Pardubice">
-  <header class="udalost-hlava">
-    <div class="udalost-nadpis"><p class="udalost-meta"><time datetime="2024-05-03">3. května 2024</time> <span aria-hidden="true">·</span> Pardubice</p><h3 id="endee-zluty-pes-2024-n">ENDEE – Žlutý Pes Pardubice</h3></div>
-    <div class="udalost-text"><p class="udalost-popis">Velmi vydařený koncert jak zvukově a vizuálně, tak hlavně atmosférou.</p><a class="udalost-vse" href="foto/endee03-1920.webp" data-vse>Prohlédnout všech 6 fotek</a></div>
-  </header>
-  <ul class="galerie" role="list">
-    <li class="foto siroka" style="--pomer:1.5000;--i:0"><a href="foto/endee03-1920.webp" data-srcset="foto/endee03-480.webp 480w, foto/endee03-800.webp 800w, foto/endee03-1280.webp 1280w, foto/endee03-1920.webp 1920w" data-w="5961" data-h="3974"><img src="foto/endee03-800.webp" srcset="foto/endee03-480.webp 480w, foto/endee03-800.webp 800w, foto/endee03-1280.webp 1280w, foto/endee03-1920.webp 1920w" sizes="(max-width: 760px) 100vw, 82vw" width="5961" height="3974" alt="Kapela na pódiu v klubu v tyrkysových a oranžových světlech, před ní zvednuté ruce publika" loading="lazy" decoding="async"></a></li>
-    <li class="foto" style="--pomer:1.5004;--i:1"><a href="foto/endee01-1920.webp" data-srcset="foto/endee01-480.webp 480w, foto/endee01-800.webp 800w, foto/endee01-1280.webp 1280w, foto/endee01-1920.webp 1920w" data-w="2048" data-h="1365"><img src="foto/endee01-800.webp" srcset="foto/endee01-480.webp 480w, foto/endee01-800.webp 800w, foto/endee01-1280.webp 1280w, foto/endee01-1920.webp 1920w" sizes="(max-width: 760px) 50vw, 30vw" width="2048" height="1365" alt="Kapela na pódiu ve fialovém a modrém osvětlení, v popředí siluety diváků" loading="lazy" decoding="async"></a></li>
-    <li class="foto" style="--pomer:0.8000;--i:2"><a href="foto/endee05-1920.webp" data-srcset="foto/endee05-480.webp 480w, foto/endee05-800.webp 800w, foto/endee05-1280.webp 1280w, foto/endee05-1920.webp 1920w" data-w="2048" data-h="2560"><img src="foto/endee05-800.webp" srcset="foto/endee05-480.webp 480w, foto/endee05-800.webp 800w, foto/endee05-1280.webp 1280w, foto/endee05-1920.webp 1920w" sizes="(max-width: 760px) 50vw, 30vw" width="2048" height="2560" alt="Houslista v červených kalhotách hraje na pódiu, za ním tyrkysová světla" loading="lazy" decoding="async"></a></li>
-    <li class="foto" style="--pomer:0.6665;--i:3"><a href="foto/endee02-1365.webp" data-srcset="foto/endee02-480.webp 480w, foto/endee02-800.webp 800w, foto/endee02-1280.webp 1280w, foto/endee02-1365.webp 1365w" data-w="1365" data-h="2048"><img src="foto/endee02-800.webp" srcset="foto/endee02-480.webp 480w, foto/endee02-800.webp 800w, foto/endee02-1280.webp 1280w, foto/endee02-1365.webp 1365w" sizes="(max-width: 760px) 50vw, 30vw" width="1365" height="2048" alt="Dva lidé u pódia natahují kabel k zavěšené reprosoustavě, černobílá fotografie" loading="lazy" decoding="async"></a></li>
-    <li class="foto" style="--pomer:0.7998;--i:4"><a href="foto/endee04-1638.webp" data-srcset="foto/endee04-480.webp 480w, foto/endee04-800.webp 800w, foto/endee04-1280.webp 1280w, foto/endee04-1638.webp 1638w" data-w="1638" data-h="2048"><img src="foto/endee04-800.webp" srcset="foto/endee04-480.webp 480w, foto/endee04-800.webp 800w, foto/endee04-1280.webp 1280w, foto/endee04-1638.webp 1638w" sizes="(max-width: 760px) 50vw, 30vw" width="1638" height="2048" alt="Dva muži se smějí a povídají si, černobílá fotografie" loading="lazy" decoding="async"></a></li>
-    <li class="foto" style="--pomer:0.7500;--i:5"><a href="foto/endee06-1536.webp" data-srcset="foto/endee06-480.webp 480w, foto/endee06-800.webp 800w, foto/endee06-1280.webp 1280w, foto/endee06-1536.webp 1536w" data-w="1536" data-h="2048"><img src="foto/endee06-800.webp" srcset="foto/endee06-480.webp 480w, foto/endee06-800.webp 800w, foto/endee06-1280.webp 1280w, foto/endee06-1536.webp 1536w" sizes="(max-width: 760px) 50vw, 30vw" width="1536" height="2048" alt="Muž v bílé mikině obsluhuje pult za zábradlím" loading="lazy" decoding="async"></a></li>
-  </ul>
-</article>
-<!-- akce:end -->
-  </section>
+  <!-- Portfolio, rendered from obsah/akce.json by tools/akce.py: do not edit between the markers. Empty = no section at all. -->
+  <!-- akce:start -->
+  <!-- akce:end -->
 
   <section id="nahravame" class="sluzba"><div class="stanice" data-stanice="mikrofon"></div>
     <div><h2>Nahráváme a mícháme</h2><p>Hudební nástroje i hlas. Postaráme se o mix a mastering.</p></div></section>
@@ -117,6 +97,12 @@
           <a class="tym-ig" href="https://www.instagram.com/mojz1s/">Instagram @mojz1s</a></div>
       </li>
     </ul>
+  </section>
+
+  <section id="stage" class="stage">
+    <div class="podium" id="podium"></div>
+    <div class="pult pult-zvuk" id="pult-zvuk"></div>
+    <div class="pult pult-svetla" id="pult-svetla"></div>
   </section>
 
   <section id="kontakt" class="kontakt"><h2>Zapojte nás</h2>

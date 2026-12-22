@@ -9,10 +9,10 @@ Nový web Studia Zvuk. Živý web (Endora) zůstává beze změny, dokud v2 nen�
 - Fotky, portfolio a stopy pro mix dodá Studio Zvuk.
 
 ## Hotovo (22. 12. 2026)
-- Celá stránka: logo psané jedním tahem, kabel, pódium s kapelou, oba pulty, portfolio s galerií, mikrofon, kamera, tým, kontakt, 404.
+- Celá stránka: logo psané jedním tahem, kabel, aparatura, mikrofon, kamera, tým, na závěr pódium s oběma pulty a kontakt, 404.
 - Pohotovost a start kapely: odklepání, tma, naplno i s publikem. Mikrofon pustí jen zpěv, kamera ukazuje živé pódium, závěr ve světlech z pultu.
 - Vestavěná syntetická kapela, než přijdou vlastní stopy; nástroj a návod pro vlastní stopy (`docs/STOPY.md`).
-- Portfolio z `obsah/akce.json`, zatím jedna akce z v1.
+- Portfolio je připravené, ale od 22. 12. vypnuté: jediná akce z roku 2024 je zastaralá. Vrátí se přidáním akce do `obsah/akce.json`.
 - Panel na doladění pohybu kabelu (`?ladeni`).
 - Projito v Chromiu v sedmi velikostech od 360 px a na telefonu na šířku. Firefox a WebKit prošly jen před poslední revizí, projít znovu.
 

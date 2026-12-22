@@ -3,6 +3,7 @@
 import { show } from './show.js';
 import { SZ } from './tvary.js';
 import { pohyb } from './pohyb.js';
+import * as aparatura from './aparatura.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const PI = Math.PI, INK = 'var(--ink)', ZLUTA = 'var(--zluta)', BILA = '#fff';
@@ -74,7 +75,7 @@ class Cesta {
     if (h < 2 || Math.abs(dx) < 1) return this.rovne(x, y);
     if (treba <= h) return this.krivka(x, y, 0, 1, Math.max(treba, h * .62));
     const r = Math.min(h / 2, Math.abs(dx) / 2), x0 = this.x, y0 = this.y;
-    this.oblouk(x0 + s * r, y0 + (h / 2 - r) + r, r, s > 0 ? PI : 0, PI / 2);
+    this.rovne(x0, y0 + h / 2 - r).oblouk(x0 + s * r, y0 + h / 2 - r, r, s > 0 ? PI : 0, PI / 2);
     this.rovne(x - s * r, y0 + h / 2);
     return this.oblouk(x - s * r, y0 + h / 2 + r, r, -PI / 2, s > 0 ? 0 : -PI).rovne(x, y);
   }
@@ -150,11 +151,11 @@ export function init({ klid }) {
   const defs = el('defs', {}, kabel), pod = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, kabel);
   const okno = (id) => { const c = el('clipPath', { id }, defs); return el('rect', { x: -50, y: 0, width: 10, height: 10 }, c); };
   const strih1 = okno('kabel-strih1'), strih2 = okno('kabel-strih2');
-  const [prechod, opak] = ['kabel-barva', 'kabel-opak'].map(id => el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: 1 }, defs));
   const mk = trida => el('svg', { class: trida, 'aria-hidden': 'true' });
   const svgOcas = mk('kabel-ocas'), svgVyvod = mk('kabel-vyvod'), svgVrch = mk('kabel-vrch');
   kabel.after(svgVrch);
 
+  // A: logo, stations, team, stage box. B: light desk, phone button. Each is drawn twice, in the page and inside the stage.
   const usek = (vrstvy, svetla) => ({
     vrstvy, on: false, cur: { x: 0, v: 0 }, bok: { x: 0, v: 0 }, uhel: { x: 0, v: 0 }, stav: 'volny', faze: 0, odraz: { x: 0, v: 0 }, blend: 0, podpis: '',
     konektory: vrstvy.map((v, i) => kresliKonektor(v.konce, svetla[i])),
@@ -165,9 +166,10 @@ export function init({ klid }) {
   const A = usek([vDoc1, vOcas], [false, true]), B = usek([vVyvod, vDoc2], [false, false]);
   const pocatky = B.vrstvy.map(v => { const k = kresliKonektor(v.konce, false); v.konce.prepend(k.g); return k; });
   const nad = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, kabel);
-  B.vrstvy[1].konce.remove();
-  const konceB = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'clip-path': 'url(#kabel-strih2)' }, kabel);
-  konceB.append(...B.vrstvy[1].konce.childNodes); B.vrstvy[1].konce = konceB;   // plugs above the station drawings
+  for (const [v, strih] of [[vDoc1, 1], [vDoc2, 2]]) {                          // plugs go above the station drawings
+    v.konce.setAttribute('clip-path', `url(#kabel-strih${strih})`);
+    v.konce.setAttribute('stroke-linecap', 'round'); v.konce.setAttribute('stroke-linejoin', 'round'); kabel.append(v.konce);
+  }
 
   // ------------------------------------------------------------------ measuring
   let W = 40, U = 1, vh = innerHeight, sirka = 0, vyska = 0, sy = scrollY, geo = null, stanice = [], sestaveno = false, spusteno = klid.matches || !logo;
@@ -234,11 +236,14 @@ export function init({ klid }) {
     Object.assign(g, { zs, zv, zk });
     g.uvodText = obsah($('.uvod-text') ?? null);
     g.akce = obsah($('#akce')); g.tym = obsah($('#tym'));
-    for (const [j, e] of [['mik', $('[data-stanice="mikrofon"]')], ['kam', $('[data-stanice="kamera"]')]]) {
-      const r = e && rect(e);
-      if (r?.w) { g[j] = r; g[j + 'Text'] = obsah(e.closest('section')); }
+    for (const [j, jmeno] of [['apa', 'aparatura'], ['mik', 'mikrofon'], ['kam', 'kamera']]) {
+      const e = $(`[data-stanice="${jmeno}"]`), r = e && rect(e);
+      if (!r?.w) continue;
+      g[j] = r; g[j + 'Text'] = [...e.closest('section').children].filter(x => x !== e).flatMap(obsah); g[j + 'Y'] = rect(e.closest('section')).y;
+      if (obal(g[j + 'Text'])?.t >= r.y + r.h - 4) g.uzky = true;     // stacked layout, the text is under the picture
     }
-    g.kontaktText = obsah($('#kontakt'));
+    g.kontaktText = obsah($('#kontakt')); g.kontaktTma = !!$('#kontakt') && jeTmave($('#kontakt'));
+    const uv = logoEl?.closest('section'), u = uv && rect(uv); g.uvodB = u ? u.y + u.h : null;
     return g;
   }
 
@@ -250,10 +255,12 @@ export function init({ klid }) {
     return strana < 0 ? x : sirka - x;
   };
 
+  // First cable: logo, sound and light rig, (portfolio), microphone, camera, team, stage box.
+  // Every station is optional, the route just goes on to the next one.
   function cestaA(g) {
     if (!g.lg?.w) return null;
-    const { lg, k, pd, zs } = g, X = v => lg.x + v * k, Y = v => lg.y + v * k, T = obal(g.uvodText), h = Math.hypot(90, 119);
-    const c = new Cesta(X(675), Y(371), 90 / h, 119 / h), dole = pd ? pd.y : (g.st?.y ?? lg.y + lg.h + vh * .3);
+    const { lg, k, pd, zs, apa, mik, kam, uzky } = g, X = v => lg.x + v * k, Y = v => lg.y + v * k, T = obal(g.uvodText), h = Math.hypot(90, 119);
+    const c = new Cesta(X(675), Y(371), 90 / h, 119 / h), dole = g.uvodB ?? pd?.y ?? lg.y + lg.h + vh * .3, kot = [];
     const vedle = T && T.l > X(640);
     const xc = vedle ? Math.max(X(700) + W / 2, Math.min(X(748), T.l - W / 2 - 16)) : T ? pruh(T, 1) : X(748);
     let yc = vedle ? Y(610) : Math.min(Y(660), T ? T.t : 1e9);
@@ -264,77 +271,84 @@ export function init({ klid }) {
     c.klidL = Math.max(c.L - Math.max(0, c.y + (CELO + DRIK + 6) * U - vh * .94), 1.5 * W);   // the whole plug rests above the fold
     const pas = Math.min(Math.max(yc, (T?.b ?? 0) + W / 2 + 14, vedle ? lg.y + lg.h + W / 2 + 10 : 0), dole - 2.4 * W);
     if (pas > c.y) c.rovne(xc, pas);
-    if (!zs || !pd) { c.rovne(xc, dole - W); c.L0 = c.L; return c; }
+    c.uvodL = c.L;
+    if (apa) {
+      const N = obal(g.apaText), kotvy = aparatura.trasa(c, apa, W, N, pruh(N, -1)), [prvni, horni,, proud] = kotvy;
+      kot.push(...kotvy);
+      // the drawing is tall: the plug runs ahead down the screen, so the lamp is still in view when it wakes up
+      c.predstih = { od: prvni.od, plne: horni.at, proud: proud.at, o: clamp((apa.y + apa.h - g.apaY) / vh - pohyb.cara + .03, 0, .22) };
+    }
+    // portfolio, only when there is any: down its right side
+    const akce = obal(g.akce);
+    if (akce) {
+      const x = pruh(akce, 1), y = Math.max(c.y + 1.2 * W, Math.min(akce.t - W / 2 - 14, c.y + vh * .5));
+      c.esko(x, y, W).rovne(x, Math.max(c.y, akce.b + 6));
+    }
+    if (mik) mikrofon(c, g, kot);
+    if (kam) kamera(c, g, kot);
+    // team, down its left side
+    const tym = obal(g.tym);
+    if (tym) {
+      const xt = pruh(tym, -1), N = obal(g.kamText), y0 = uzky ? c.y : Math.max(c.y, Math.min((N?.b ?? 0) + W / 2 + 14, tym.t - 4 * W));
+      c.rovne(c.x, y0);
+      const y1 = uzky && N ? Math.min(N.t - W / 2 - 8, c.y + 6 * W) : tym.t - W * .5;
+      c.esko(xt, Math.max(y1, c.y + 1.5 * W), W);
+    }
+    c.kotvy = kot;
+    if (!zs || !pd) { if (tym) c.rovne(c.x, Math.max(c.y, tym.b)); c.vpred(W); c.L0 = c.L; return c; }
+    // over the edge of the dark stage straight down, then into the stage box
     const strana = zs.x > pd.x + pd.w / 2 ? 1 : -1, misto = strana > 0 ? pd.x + pd.w - zs.x : zs.x - pd.x;
     const potreba = (CELO + DRIK) * U + zs.rz + 1.9 * W, xe = zs.x + strana * Math.min(Math.max(misto - .82 * W - 6, 0), potreba);
-    c.esko(xe, dole - W / 2 - 5, W);                // the whole thickness stays above the edge of the stage
-    c.rovne(xe, dole + 2);
+    // Moving further from the team it may start early in one long, hardly visible bend; otherwise it waits until it is below.
+    const hrana = pd.y - W / 2 - 5, od = tym ? (xe <= c.x ? Math.min(tym.b, hrana - 9 * W) : tym.b) : c.y;
+    c.rovne(c.x, Math.max(c.y, od)).esko(xe, Math.max(c.y + 2, hrana), W);   // the whole thickness stays above the edge
+    c.rovne(xe, pd.y + 2);
     return zastrc(c, zs, strana, Math.abs(xe - zs.x) + .55 * W, zs.rz, 3.4 * W);
   }
 
+  // The cable is the cradle of the microphone, then leaves over a small arch into the gap next to the text.
+  function mikrofon(c, g, kot) {
+    const { mik, kam, uzky } = g, u = mik.w, X = v => mik.x + v * u, Y = v => mik.y + v * u, T = obal(g.mikText), s = uzky ? -1 : 1, vstup = s > 0 ? 0 : 1, ven = 1 - vstup, R = u / 2;
+    // coming from the far side it crosses above the capsule and the text, then drops into the cradle
+    const pres = Math.abs(c.x - X(vstup)) > Math.abs(c.x - X(ven)), y = pres ? Math.min(Y(-.18) - W * 1.3, (T?.t ?? 1e9) - W / 2 - 14) : Y(.36);
+    if (y - c.y > 20) c.esko(X(vstup), y, W);
+    c.rovne(X(vstup), Y(.62)); const at = c.L;
+    c.oblouk(X(.5), Y(.62), R, s > 0 ? PI : 0, s > 0 ? 0 : PI);
+    c.rovne(X(ven), Y(.46));
+    const volno = uzky ? Math.abs(pruh(T, -1) - X(ven)) : T ? T.l - .73 * W - 10 - X(ven) : 3 * W;
+    const ra = uzky ? volno / 2 : clamp(volno * .5, 1.15 * W, 1.8 * W), xk = X(ven) + s * 2 * ra;
+    c.oblouk(X(ven) + s * ra, Y(.46), ra, s > 0 ? PI : 0, s > 0 ? 2 * PI : -PI);
+    const konec = Math.max(Y(1.05), T ? T.b + W * .5 + 12 : 0);
+    c.rovne(xk, kam ? Math.min(konec, kam.y - 2.2 * W) : konec);
+    kot.push({ druh: 'mik', at, r: mik, od: at - u * .4, do: at + u * (PI / 2 + .6) }, { druh: 'mik2', at: at + PI * R / 2, r: mik });
+  }
+
+  // Camera, mirrored: along the handle, down to the body, round its back.
+  function kamera(c, g, kot) {
+    const { kam } = g, u = kam.w / 544, X = v => kam.x + v * u, Y = v => kam.y + v * u, r = W * .5;
+    const dx = X(118) - c.x, dy = Y(0) - c.y;
+    c.krivka(X(118), Y(0), 1, 0, Math.max(dy * .6, W), clamp(dx * .62, .8 * W, Math.max(W, dy * 1.4)));
+    c.rovne(X(248), Y(0));
+    c.krivka(X(296), Y(104) - r, 0, 1, 34 * u, 42 * u);
+    const at = c.L;
+    c.roh(X(296), Y(104), X(0), Y(104), r).roh(X(0), Y(104), X(0), Y(357), r).rovne(X(0), Y(357));
+    kot.push({ druh: 'kam', at, r: kam, od: at - kam.w * .42, do: at + kam.w * (549 / 544) + 4 }, { druh: 'kam2', at: at + 470 * u, r: kam });
+    c.vpred(4);
+  }
+
+  // Second cable: output of the light desk into the phone button. css/obsah.css lines the heading up with the number, so
+  // the lane above the socket is free: sideways above the heading, then straight down.
   function cestaB(g) {
-    const { zv, zk, mik, kam, akce: R } = g, dole = g.st?.b ?? 0, uzky = !!mik && !!obal(g.mikText) && obal(g.mikText).l < mik.x + mik.w * .8;
-    if (!zv && !mik && !kam && !zk) return null;
-    const akce = obal(g.akce), tym = obal(g.tym), kot = [];
-    // Pass the portfolio on the side where there is more height to get to the lane.
-    const xz = zv ? zv.x : sirka / 2, strop = s => R.reduce((m, q) => (s < 0 ? q.x < xz + W : q.x + q.w > xz - W) ? Math.min(m, q.y) : m, 1e9);
-    const s1 = uzky || strop(1) > strop(-1) + W ? 1 : -1, x1 = pruh(akce ?? obal(g.mikText), s1);
-    const od = zv ? CELO * U + zv.rz : 0;
-    const c = new Cesta(zv ? zv.x : x1, zv ? zv.y + od : dole, 0, 1);
-    if (zv) c.pocatek = { x: zv.x, y: zv.y + od, rz: zv.rz };
+    const { zv, zk } = g;
+    if (!zk) return null;
+    const od = zv ? CELO * U + zv.rz : 0, y = zv ? zv.y + od : zk.y - vh * .5, c = new Cesta(zv ? zv.x : zk.x, y, 0, 1);
+    if (zv) c.pocatek = { x: zv.x, y, rz: zv.rz };
     c.klidL = zv ? 2.4 * W : 0;
-    // portfolio
-    if (akce) {
-      const y = Math.max(c.y + 1.2 * W, Math.min(strop(s1) - W / 2 - 14, c.y + vh * .5));
-      c.esko(x1, y, W).rovne(x1, Math.max(c.y, akce.b + 6));
-    }
-    // microphone cradle
-    if (mik) {
-      const u = mik.w, X = v => mik.x + v * u, Y = v => mik.y + v * u, T = obal(g.mikText), s = uzky ? -1 : 1, vstup = s > 0 ? 0 : 1, ven = 1 - vstup, R = u / 2;
-      // coming from the far side it crosses above the capsule and the text, then drops into the cradle
-      const pres = Math.abs(c.x - X(vstup)) > Math.abs(c.x - X(ven)), y = pres ? Math.min(Y(-.18) - W * 1.3, (T?.t ?? 1e9) - W / 2 - 14) : Y(.36);
-      if (y - c.y > 20) c.esko(X(vstup), y, W);
-      c.rovne(X(vstup), Y(.62)); const at = c.L;
-      c.oblouk(X(.5), Y(.62), R, s > 0 ? PI : 0, s > 0 ? 0 : PI);
-      c.rovne(X(ven), Y(.46));
-      // out of the cradle over a small arch into the gap next to the text
-      const volno = uzky ? Math.abs(pruh(T, -1) - X(ven)) : T ? T.l - .73 * W - 10 - X(ven) : 3 * W;
-      const ra = uzky ? volno / 2 : clamp(volno * .5, 1.15 * W, 1.8 * W), xk = X(ven) + s * 2 * ra;
-      c.oblouk(X(ven) + s * ra, Y(.46), ra, s > 0 ? PI : 0, s > 0 ? 2 * PI : -PI);
-      const konec = Math.max(Y(1.05), T ? T.b + W * .5 + 12 : 0);
-      c.rovne(xk, kam ? Math.min(konec, kam.y - 2.2 * W) : konec);
-      kot.push({ druh: 'mik', at, r: mik }, { druh: 'mik2', at: at + PI * R / 2, r: mik });
-    }
-    // camera, mirrored: along the handle, down to the body, round its back
-    if (kam) {
-      const u = kam.w / 544, X = v => kam.x + v * u, Y = v => kam.y + v * u, r = W * .5;
-      const dx = X(118) - c.x, dy = Y(0) - c.y;
-      c.krivka(X(118), Y(0), 1, 0, Math.max(dy * .6, W), clamp(dx * .62, .8 * W, Math.max(W, dy * 1.4)));
-      c.rovne(X(248), Y(0));
-      c.krivka(X(296), Y(104) - r, 0, 1, 34 * u, 42 * u);
-      const at = c.L;
-      c.roh(X(296), Y(104), X(0), Y(104), r).roh(X(0), Y(104), X(0), Y(357), r).rovne(X(0), Y(357));
-      kot.push({ druh: 'kam', at, r: kam }, { druh: 'kam2', at: at + 470 * u, r: kam });
-      c.vpred(4);
-    }
-    // team
-    const xt = pruh(tym, -1);
-    if (tym) {
-      const N = obal(g.kamText), y0 = uzky ? c.y : Math.max(c.y, Math.min((N?.b ?? 0) + W / 2 + 14, tym.t - 4 * W));
-      c.rovne(c.x, y0);
-      const y1 = uzky && N ? Math.min(N.t - W / 2 - 8, c.y + 6 * W) : tym.t - 2;
-      c.esko(xt, Math.max(y1, c.y + 1.5 * W), W).rovne(xt, Math.max(c.y, tym.b));
-    }
-    // phone button
-    if (zk) {
-      const T = obal(g.kontaktText.filter(r => r.y + r.h < zk.y - zk.rz)), xs = c.x, y0 = T ? Math.min(T.t, zk.y - 4 * W) : c.y;
-      if (y0 > c.y) c.rovne(c.x, y0);
-      // keep left of the heading, drop to the button in one wide bend where there is room for it
-      const misto = zk.x - xs, sir = T ? T.l - W / 2 - 16 : 1e9, svis = Math.max(zk.y - c.y, 0);
-      zastrc(c, zk, -1, misto + .55 * W, zk.rz, sir > zk.x - 6 * W ? 0 : Math.min(svis, Math.max(2.6 * W, zk.y - (T?.b ?? 0) + W)));
-    } else { c.rovne(c.x, c.y + W); c.L0 = c.L; }
-    c.kotvy = kot;
-    return c;
+    const T = obal(g.kontaktText.filter(r => r.y + r.h < zk.y - zk.rz)), rovne = CELO * U + zk.rz + Math.max(DRIK * U - zk.rz, 0) + pohyb.mezera + pohyb.napruh + W;
+    // in the lane before the heading begins; on a low screen the bend may end a little beside it
+    const strop = T ? clamp(c.y + 2.7 * W, T.t - 4, T.t + 1.2 * W) : 1e9;
+    c.esko(zk.x, Math.max(c.y + W, Math.min(strop, zk.y - rovne)), W);
+    return zastrc(c, zk, -1, .55 * W, zk.rz);
   }
 
   // Resample a route and precompute all that tik needs.
@@ -379,30 +393,46 @@ export function init({ klid }) {
     for (let i = 0; i < N; i += 32) { let p = 1e9, q = -1e9; for (let j = i; j <= Math.min(n, i + 32); j++) { p = Math.min(p, y[j]); q = Math.max(q, y[j]); } s.bloky.push([p, q]); }
   }
 
-  // Scroll position for every sample: follows the height of the path, loops are spread out evenly, always increasing.
+  // Scroll position for every sample: follows the height of the path, sideways runs and loops are spread out evenly,
+  // always increasing. The rounding at the end makes the plug speed up and slow down gradually between the two.
   function mapuj(s, nejpozdeji) {
+    const p = s.c.predstih, napred = l => p ? p.o * hladce((l - p.od + vh * .3) / (p.plne - p.od + vh * .3)) * hladce(1 - (l - p.proud) / (vh * 1.2)) : 0;
     const N = s.n + 1, M = new Float32Array(N), o = Math.round(W / s.h), a = new Float32Array(N), b = new Float32Array(N), nL = Math.min(s.n, Math.round(s.L / s.h));
-    const raw = i => s.y[i] - vh * pohyb.cara;
+    const raw = i => s.y[i] - vh * (pohyb.cara + napred(i * s.h));
     // least scroll spent on each step: more of it in tight bends, a heavy plug takes them slowly
-    for (let i = 1; i < N; i++) { const uhel = Math.abs(s.a[Math.min(s.n, i + o)] - s.a[Math.max(0, i - o)]) / 2; M[i] = M[i - 1] + s.h / pohyb.maxRychlost * (1 + pohyb.brzda * uhel); }
+    for (let i = 1; i < N; i++) { const uhel = Math.abs(s.a[Math.min(s.n, i + o)] - s.a[Math.max(0, i - o)]) / 2; const q = p && i * s.h > p.od && i * s.h < p.proud ? .62 : 1; M[i] = M[i - 1] + s.h / pohyb.maxRychlost * (1 + pohyb.brzda * uhel) * q; }
     for (let i = 0; i < N; i++) a[i] = i ? Math.max(raw(i), a[i - 1] + M[i] - M[i - 1]) : raw(0);
     for (let i = s.n; i >= 0; i--) b[i] = i < s.n ? Math.min(raw(i), b[i + 1] - M[i + 1] + M[i]) : raw(s.n);
     for (let i = 0; i < N; i++) a[i] = Math.min((a[i] + b[i]) / 2, nejpozdeji - M[nL] + M[i]);
+    const okno = Math.min(Math.round(vh * .22 / s.h), N >> 3);
+    for (let kolo = 0; okno > 1 && kolo < 2; kolo++) {
+      const S = new Float64Array(N + 1); for (let i = 0; i < N; i++) S[i + 1] = S[i] + a[i];
+      for (let i = 0; i < N; i++) { const o = Math.min(okno, i, N - 1 - i); b[i] = (S[i + o + 1] - S[i - o]) / (2 * o + 1); }   // a shrinking window keeps both ends in place
+      a.set(b);
+    }
+    const pozde = a[nL] - nejpozdeji;                 // still in the socket in time
+    if (pozde > 0) for (let i = 0; i < N; i++) a[i] -= pozde * hladce(1 - (nL - i) * s.h / (vh * 1.5));
     s.mapa = a;
   }
-  function cil(s, scroll) {
+  const naMape = (s, scroll) => {
     const a = s.mapa;
     let p = 0, q = s.n;
     if (scroll <= a[0]) p = q = 0; else if (scroll < a[q]) while (q - p > 1) { const m = (p + q) >> 1; if (a[m] <= scroll) p = m; else q = m; } else p = q;
-    const l = (p + (q > p ? (scroll - a[p]) / (a[q] - a[p]) : 0)) * s.h;
-    return clamp(l, Math.min(s.c.klidL ?? 0, s.L), s.L);
-  }
+    return Math.min(s.L, (p + (q > p ? (scroll - a[p]) / (a[q] - a[p]) : 0)) * s.h);
+  };
+  const cil = (s, scroll) => Math.max(naMape(s, scroll), Math.min(s.c.klidL ?? 0, s.L));
 
   // ------------------------------------------------------------------ stations drawn around the cable
   function kresliStanice(kot) {
     const spodni = [], vrchni = []; stanice = []; let n = 0;
     const t = W * .6;
-    for (const { druh, at, r } of kot) {
+    for (const kotva of kot) {
+      const { druh, at, r } = kotva;
+      if (druh === 'apa') {
+        const [pod, nad] = aparatura.kresba(kotva, W, n++), ziva = kotva.cast === 'horni', K = r.w / 460;
+        spodni.push(pod); vrchni.push(nad); stanice.push({ at, kotva: ziva && kotva, proud: kot.find(k => k.cast === 'proud').at, prvek: ziva ? $('[data-stanice="aparatura"]') : null, y0: r.y - 200 * K, y1: r.y + 720 * K });
+        continue;
+      }
       const prvek = druh === 'mik2' ? $('[data-stanice="mikrofon"]') : druh === 'kam2' ? $('[data-stanice="kamera"]') : null;
       const u = r.w, X = v => z1(r.x + v * u), Y = v => z1(r.y + v * u), K = v => v * r.w / 544, x = v => z1(r.x + K(v)), y = v => z1(r.y + K(v));
       const g = (s, kam) => kam.push(`<g data-i="${n}">${s}</g>`);
@@ -432,6 +462,7 @@ export function init({ klid }) {
     pod.innerHTML = spodni.join(''); nad.innerHTML = vrchni.join('');
     stanice.forEach((s, i) => {
       s.g = [...kabel.querySelectorAll(`[data-i="${i}"]`)]; s.je = null;
+      if (s.kotva) s.zivot = aparatura.zivot(kabel, s.kotva, W, $('[data-stanice="aparatura"]'), pruzina);
       const f = c => s.g.map(e => e.querySelector(c)).find(Boolean);
       s.eHladina = f('.hladina'); s.eStopa = f('.stopa'); s.eRec = f('.nahrava'); s.eObj = f('.objektiv');
       s.eStopa?.setAttribute('transform', `translate(${z1(s.stopa.x)} ${z1(s.stopa.y)})`);
@@ -445,31 +476,24 @@ export function init({ klid }) {
   };
 
   // ------------------------------------------------------------------ build
-  let otisk = '', tmaOd = 1e9;                       // where the dark end of the page begins
+  let otisk = '';
   function sestav() {
     const g = zmer(), c = cestaA(g), d = cestaB(g);
-    const klic = JSON.stringify([sirka, Math.round(g.vyska), W, c && [c.L, c.S?.x, c.S?.y], d && [d.L, d.S?.x, d.S?.y, d.px[0], d.py[0], d.kotvy.map(k => k.r)], g.pd, g.st], (_, v) => typeof v === 'number' ? Math.round(v) : v);
+    const klic = JSON.stringify([sirka, Math.round(g.vyska), W, c && [c.L, c.S?.x, c.S?.y], d && [d.L, d.S?.x, d.S?.y, d.px[0], d.py[0]], c?.kotvy.map(k => k.r), g.pd, g.st], (_, v) => typeof v === 'number' ? Math.round(v) : v);
     if (g.pd) pripoj(svgOcas, $('#podium')); if (g.zv) pripoj(svgVyvod, g.zv.e.closest('.pult') ?? $('#stage'));
     if (klic === otisk && sestaveno) return;
     otisk = klic; geo = g; vyska = g.vyska;
     const maxS = Math.max(1, document.documentElement.scrollHeight - vh);
     g.maxS = maxS;
     for (const [e, y, h] of [[kabel, 0, vyska]]) { e.setAttribute('width', sirka); e.setAttribute('height', Math.ceil(h)); }
-    const prekazky = [...g.uvodText, ...g.akce, ...g.tym, ...(g.mikText ?? []), ...(g.kamText ?? []), ...g.kontaktText];
+    const prekazky = [...g.uvodText, ...g.akce, ...g.tym, ...['apaText', 'mikText', 'kamText'].flatMap(j => g[j] ?? []), ...g.kontaktText];
     if (g.lg?.w) prekazky.push({ x: g.lg.x + 593 * g.k, y: g.lg.y + 433 * g.k, w: 107 * g.k, h: 146 * g.k });
     if (g.pd) prekazky.push({ x: -200, y: g.pd.y - 4, w: sirka + 400, h: 4 });
 
     const drive = { a: A.on ? A.cur.x - (A.cilL ?? A.cur.x) : null, b: B.on ? B.cur.x - (B.cilL ?? B.cur.x) : null };
     A.on = B.on = false;
-    if (c) { rozvzorkuj(A, c, g, prekazky); A.zdirka = c.S?.e; mapuj(A, (g.pd ? g.pd.y : 1e9) - vh * .04); }
-    if (d) {
-      const kon = d.kotvy; d.pevne = [];
-      const m = kon.find(k => k.druh === 'mik'), k = kon.find(k => k.druh === 'kam');
-      if (m) d.pevne.push([m.at - m.r.w * .4, m.at + m.r.w * (PI / 2 + .6)]);
-      if (k) d.pevne.push([k.at - k.r.w * .42, k.at + k.r.w * (549 / 544) + 4]);
-      rozvzorkuj(B, d, g, prekazky); B.zdirka = d.S?.e; mapuj(B, maxS - Math.max(6, vh * .05)); kresliStanice(kon);
-      B.klidOd = d.klidL;
-    }
+    if (c) { c.pevne = c.kotvy.filter(k => k.do).map(k => [k.od, k.do]); rozvzorkuj(A, c, g, prekazky); A.zdirka = c.S?.e; mapuj(A, (g.pd ? g.pd.y : 1e9) - vh * .04); kresliStanice(c.kotvy); }
+    if (d) { rozvzorkuj(B, d, g, prekazky); B.zdirka = d.S?.e; mapuj(B, maxS - Math.max(6, vh * .05)); }
     if (!A.on) A.vrstvy.forEach(v => { v.g.style.display = 'none'; });
     // clipping: above the stage / inside the sticky stage / on the light desk / below the stage
     const hrana = g.pd ? g.pd.y : 1e7, spod = g.st?.b ?? 0;
@@ -486,19 +510,9 @@ export function init({ klid }) {
       Object.assign(svgVyvod.style, { left: -e.clientLeft + 'px', top: -e.clientTop + 'px', width: r.w + 'px', height: spod - r.y + 'px' });
       svgVyvod.setAttribute('viewBox', `${r.x} ${r.y} ${r.w} ${spod - r.y}`);
     }
-    // the cable turns yellow where a section is dark
-    const tmave = [...hlavni.querySelectorAll(':scope>section')].filter(e => e.id !== 'stage' && jeTmave(e)).map(rect).sort((p, q) => p.y - q.y);
-    for (const [p, svetla, tma] of [[prechod, INK, ZLUTA], [opak, ZLUTA, INK]]) {   // the cable, and the signal inside it
-      p.innerHTML = ''; p.setAttribute('y2', vyska);
-      if (!tmave.length) continue;
-      const st = (y, b) => el('stop', { offset: clamp(y / vyska, 0, 1), style: `stop-color:${b}` }, p);
-      st(0, svetla); for (const r of tmave) { st(r.y, svetla); st(r.y, tma); st(r.y + r.h, tma); st(r.y + r.h, svetla); }
-    }
-    tmaOd = tmave.length ? tmave.at(-1).y : 1e9;
-    vDoc1.telo.setAttribute('stroke', INK); vVyvod.telo.setAttribute('stroke', INK);
-    vDoc2.telo.setAttribute('stroke', tmave.length ? 'url(#kabel-barva)' : INK);
-    for (const v of [vDoc1, vVyvod, vDoc2]) v.jadro.setAttribute('stroke', ZLUTA);
-    if (tmave.length) vDoc2.jadro.setAttribute('stroke', 'url(#kabel-opak)');
+    // the first cable ends above the dark stage, the second one starts on the desk and goes on through the dark contact
+    for (const v of [vDoc1, vVyvod, vDoc2]) { const t = v === vDoc2 && g.kontaktTma; v.telo.setAttribute('stroke', t ? ZLUTA : INK); v.jadro.setAttribute('stroke', t ? INK : ZLUTA); }
+    B.konektory[1].krk.style.fill = g.kontaktTma ? ZLUTA : '';
     for (const v of [vDoc1, vOcas, vVyvod, vDoc2]) { v.telo.setAttribute('stroke-width', z1(W)); v.jadro.setAttribute('stroke-width', z1(Math.max(3, W * .2))); v.vydut.setAttribute('fill', v.telo.getAttribute('stroke')); v.vidi = null; }
     if (d?.S) {                                     // the last plug goes above the button
       const { x, y } = d.S, p = 7 * W;
@@ -516,17 +530,15 @@ export function init({ klid }) {
       s.podpis = ''; s.cilL = cil(s, sy);
       if (s.stav === 'zapojeny' || klid.matches) { s.cur.x = s.L; s.cur.v = 0; }
       else if (r !== null) s.cur.x = clamp(s.cilL + r, 0, s.L - (s.c.mezera ?? 0));
-      const i = clamp(Math.round(s.cur.x / s.h), 0, s.n); 
+      const i = clamp(Math.round(s.cur.x / s.h), 0, s.n);
       if (r === null || klid.matches) { s.uhel.x = s.a[i]; s.uhel.v = 0; s.bok.x = s.bok.v = 0; }
       else s.uhel.x += Math.round((s.a[i] - s.uhel.x) / (2 * PI)) * 2 * PI;       // keep the nod, only match the turn count
     }
     if (!sestaveno) {
       sestaveno = true;
-      if (sy > vh * .5) { dopisLogo(); spusteno = true; A.cur.x = A.cilL ?? 0; }
-      if (A.on && A.cilL >= A.L - 1) A.hned = true;
-      if (B.on) { B.cur.x = B.cilL; if (B.cilL >= B.L - 1) B.hned = true; B.uhel.x = B.a[Math.round(B.cur.x / B.h)]; }
+      if (sy > vh * .5) { dopisLogo(); spusteno = true; }
+      for (const s of [A, B]) if (s.on && (s === B || sy > vh * .5)) { s.cur.x = s.cilL; if (s.cilL >= s.L - 1) s.hned = true; s.uhel.x = s.a[Math.round(s.cur.x / s.h)]; }
     }
-    if (!A.c?.S) A.bezZdirky = true;
   }
   const pripoj = (svg, kam) => { if (kam && svg.parentNode !== kam) { kam.append(svg); } };
 
@@ -547,7 +559,7 @@ export function init({ klid }) {
 
   // ------------------------------------------------------------------ one frame
   const pruves = { x: 0, v: 0 };
-  let predS = sy, rych = 0, vlna = 0, fazeVlny = 0, klidCas = 0, signal = 0, zkouska = false, cas = 0;
+  let predS = sy, rych = 0, vlna = 0, fazeVlny = 0, klidCas = 0, signal = 0, klidSignal = 0, fazeKlidu = 0, zkouska = false, cas = 0;
 
   function pohni(s, dt) {
     const c = s.cur, dokovat = !!s.c.S, blizko = s.L - (s.c.mezera ?? 0);
@@ -570,6 +582,10 @@ export function init({ klid }) {
     }
     if (s.stav === 'volny') {
       const cilova = dokovat ? Math.min(s.cilL, blizko) : s.cilL;
+      // After a jump over several screens (End, a link) the plug starts from just outside the screen, so it arrives as
+      // quickly as after a short scroll and does not overshoot by the whole distance.
+      const od = Math.min(naMape(s, sy - vh * pohyb.skok), cilova), po = Math.max(naMape(s, sy + vh * pohyb.skok), s.c.klidL ?? 0);
+      if (c.x < od || c.x > po) { c.x = clamp(c.x, od, po); const m = pohyb.tuhost * Math.abs(cilova - c.x); c.v = clamp(c.v, -m, m); }
       pruzina(c, cilova, pohyb.tuhost, pohyb.utlum, dt);
       c.x = clamp(c.x, 0, s.L);
       if (dokovat && s.cilL >= s.L - 1 && Math.abs(c.x - blizko) < 20 && Math.abs(c.v) < 520) { s.stav = 'zasouva'; s.faze = 0; s.zac = c.x; }
@@ -580,11 +596,14 @@ export function init({ klid }) {
     const fi = clamp(c.x / s.h, 0, s.n), i = Math.floor(fi), w = 1 - s.blend;
     const tl = pohyb.bokTuhost, vyhoz = clamp(-s.kr[i] * c.v * Math.abs(c.v) * .012 * pohyb.zatacka, -pohyb.bokMax * tl * tl, pohyb.bokMax * tl * tl);
     pruzina(s.bok, clamp(vyhoz / (tl * tl) * 3, -pohyb.bokMax, pohyb.bokMax) * w, tl, pohyb.bokUtlum, dt);
-    // both ends of the rigid plug follow the route, so in a bend the tip never leaves the lane of the cable
-    const i1 = Math.min(s.n, i + 1), r = fi - i, k = clamp((c.x + (CELO + DRIK) * U) / s.h, 0, s.n), k0 = Math.floor(k), k1 = Math.min(s.n, k0 + 1), q = k - k0;
-    const tx = s.x[k0] + (s.x[k1] - s.x[k0]) * q - s.x[i] - (s.x[i1] - s.x[i]) * r, ty = s.y[k0] + (s.y[k1] - s.y[k0]) * q - s.y[i] - (s.y[i1] - s.y[i]) * r;
-    let tah = s.a[i];
-    if (Math.hypot(tx, ty) > 20) { const u = Math.atan2(ty, tx); tah = u + Math.round((s.a[Math.round((i + k0) / 2)] - u) / (2 * PI)) * 2 * PI; }
+    // Both ends of the rigid plug follow the route, so in a bend the tip never leaves the lane of the cable. The spring that
+    // turns it is always a moment late; where there is no slack (stations, next to a text) it looks ahead by just that much.
+    const del = (CELO + DRIK) * U, napred = clamp(c.v * 2 * pohyb.natoceniUtlum / pohyb.natoceni, -del, del) * (1 - s.vule[i]) * w;
+    const f0 = clamp((c.x + napred) / s.h, 0, s.n), j = Math.floor(f0), j1 = Math.min(s.n, j + 1), r = f0 - j, k = clamp((c.x + napred + del) / s.h, 0, s.n), k0 = Math.floor(k), k1 = Math.min(s.n, k0 + 1), q = k - k0;
+    const tx = s.x[k0] + (s.x[k1] - s.x[k0]) * q - s.x[j] - (s.x[j1] - s.x[j]) * r, ty = s.y[k0] + (s.y[k1] - s.y[k0]) * q - s.y[j] - (s.y[j1] - s.y[j]) * r;
+    let tah = s.a[j];
+    if (Math.hypot(tx, ty) > 20) { const u = Math.atan2(ty, tx); tah = u + Math.round((s.a[Math.round((j + k0) / 2)] - u) / (2 * PI)) * 2 * PI; }
+    if (Math.abs(s.uhel.x - tah) > 1.5 * PI) s.uhel.x += Math.round((tah - s.uhel.x) / (2 * PI)) * 2 * PI;   // jumped over a loop, no need to spin through it
     const kyv = pohyb.prevaha * Math.cos(tah) * w + clamp(s.bok.v * .0016, -.35, .35) * w;
     pruzina(s.uhel, tah + kyv, pohyb.natoceni * (1 + s.blend), pohyb.natoceniUtlum + s.blend * .4, dt);
   }
@@ -643,25 +662,23 @@ export function init({ klid }) {
       e.g.style.display = konec ? '' : 'none';
       if (konec) { e.g.setAttribute('transform', tr); rezKonektor(e, clamp(rez, CELO, 360)); }
     });
-    if (s === B && konec && s.natme !== (P.y > tmaOd)) { s.natme = P.y > tmaOd; s.konektory[1].krk.style.fill = s.natme ? ZLUTA : ''; }
     if (s === B && S) {                             // hand the plug over to the top layer in front of the button
-      const nahoru = s.cur.x > s.L - 3 * W, e = s.konektory[1].g, cilG = nahoru ? svgVrch : konceB;
+      const nahoru = s.cur.x > s.L - 3 * W, e = s.konektory[1].g, cilG = nahoru ? svgVrch : vDoc2.konce;
       if (e.parentNode !== cilG) cilG.append(e);
     }
     return true;
   }
 
-  // Beat signal: a short light mark and a slight swelling travelling with the tempo.
-  function signaly(s, faze, y0, y1, zdrojem) {
-    const zap = signal > .02 && s.cur.x > 40, roz = pohyb.signalRozestup, jadro = [], vyd = [], leva = [], prava = [];
-    if (zap) {
-      const konec = s === A ? s.L + 20 * U : s.cur.x;
-      for (let k = 0; k < 40; k++) {
-        const l = zdrojem ? (k + faze) * roz : konec - (k + 1 - faze) * roz;
-        if (l < -20 || l > konec) { if (zdrojem ? l > konec : l < 0) break; continue; }
+  // Signal: short light marks with a slight swelling, `roz` apart, `posun` is the place of the first one along the cable.
+  function signaly(s, posun, roz, sila, od, y0, y1) {
+    const jadro = [], vyd = [], leva = [], prava = [];
+    if (sila > .02 && s.cur.x > 40) {
+      const konec = s === A && s.stav === 'zapojeny' ? s.L + 20 * U : s.cur.x;
+      for (let l = posun % roz; l < konec; l += roz) {
+        if (l < od) continue;
         bod(s, l, P);
         if (P.y < y0 || P.y > y1) continue;
-        const e = signal * hladce(l / 90) * hladce((konec - l) / 60), d = pohyb.signalDelka * U ** .5 * e;
+        const e = sila * hladce((l - od) / 90) * hladce((konec - l) / 60), d = pohyb.signalDelka * U ** .5 * e;
         if (e < .05) continue;
         const usecka = del => { const a = Math.max(0, l - del / 2), b = Math.min(s.cur.x, l + del / 2), m = 8; let o = ''; for (let q = 0; q <= m; q++) { bod(s, a + (b - a) * q / m, Q); o += (q ? 'L' : 'M') + z1(Q.x) + ' ' + z1(Q.y); } return o; };
         jadro.push(usecka(d));
@@ -688,13 +705,18 @@ export function init({ klid }) {
     }
   }
 
+  // How long ago the last quiet mark passed this place, as a short envelope: 0 at rest, 1 right after it.
+  const prosel = l => { const roz = pohyb.klidRozestup, q = (((fazeKlidu - l) % roz + roz) % roz) / pohyb.klidRychlost; return klidSignal * (1 - Math.exp(-q / .04)) * Math.exp(-q / .5); };
+
   function zivStanice(t, dt) {
     stanice.forEach(s => {
-      const je = B.on && B.cur.x >= s.at;
+      const je = A.on && A.cur.x >= s.at;
       if (je !== s.je) { s.je = je; s.prvek?.classList.toggle('stoji', je); for (const g of s.g) g.classList.toggle('je', je); }
+      if (s.zivot && s.y1 > sy - 40 && s.y0 < sy + vh + 40) s.zivot(A.cur.x >= s.kotva.svit, A.cur.x >= s.proud, t, dt, klid.matches);
       if (!je || !s.r || s.y1 < sy - 40 || s.y0 > sy + vh + 40) return;
       if (s.eHladina) {
-        const cilH = show.hraje ? .16 + .84 * clamp(show.uroven.zpev * 1.1 || 0, 0, 1) : .5 + .2 * Math.sin(t * 1.7) + .13 * Math.sin(t * 4.1 + 1) + .07 * Math.sin(t * 9.3);
+        // the voice when the band plays, before it every mark that passes under the capsule lifts the level
+        const cilH = show.hraje ? .16 + .84 * clamp(show.uroven.zpev * 1.1 || 0, 0, 1) : .34 + .05 * Math.sin(t * 1.7) + .03 * Math.sin(t * 4.1 + 1) + .46 * prosel(s.at + s.r.w * .8);
         s.uroven = (s.uroven ?? .2) + (cilH - (s.uroven ?? .2)) * (1 - Math.exp(-dt * (cilH > (s.uroven ?? 0) ? 16 : 5)));
         hladina(s, s.uroven, t);
       }
@@ -749,22 +771,26 @@ export function init({ klid }) {
       const spod = geo.st?.b ?? 0;
       prepni(vVyvod, !!geo.zv && geo.zv.y < sy + vh + okraj && spod > sy - 60, B); prepni(vDoc2, sy + vh + okraj > spod, B);
       if (vVyvod.vidi || vDoc2.vidi) kresli(B, klidny ? -1e9 : sy - okraj, klidny ? 1e9 : sy + vh + okraj, +vVyvod.vidi + 2 * +vDoc2.vidi);
-      zivStanice(klidny ? 0 : t, dt);
     }
+    if (A.on) zivStanice(klidny ? 0 : t, dt);
 
-    // signal on the beat
+    // Marks in the cable. While the band plays they run on the beat and arrive in the stage box on it, plugged in or not
+    // yet. Before that a quiet, slow mark now and then, from the first station on. One kind fades out before the other comes.
     const hraje = show.hraje || zkouska;
-    signal += ((hraje && A.stav === 'zapojeny' && !klidny ? (zkouska ? 1 : hladce((show.uroven.hlavni || 0) * 4 + show.puls * .3)) : 0) - signal) * (1 - Math.exp(-dt * 5));
-    if (signal > .01 || A.sviti || B.sviti) {
+    signal += ((hraje && !klidny && klidSignal < .06 ? (zkouska ? 1 : hladce((show.uroven.hlavni || 0) * 4 + show.puls * .3)) : 0) - signal) * (1 - Math.exp(-dt * 5));
+    klidSignal += ((!hraje && !klidny && signal < .06 ? 1 : 0) - klidSignal) * (1 - Math.exp(-dt * (hraje ? 9 : 2.5)));
+    fazeKlidu = (fazeKlidu + dt * pohyb.klidRychlost) % pohyb.klidRozestup;
+    if (signal > .01 || klidSignal > .01 || A.sviti || B.sviti) {
       let doba = show.hraje ? show.doba : cas * show.bpm / 60;
       if (show.bpm > 170) doba /= 2;                // never more than three marks a second
-      const f = doba - Math.floor(doba);
-      if (A.on) signaly(A, f, vDoc1.vidi ? sy - 60 : pd.y - 60, vOcas.vidi ? pd.y + pd.h : sy + vh + 60, false);
-      if (B.on) signaly(B, f, sy - 60, sy + vh + 60, true);
+      const f = doba - Math.floor(doba), beh = signal > klidSignal, roz = beh ? pohyb.signalRozestup : pohyb.klidRozestup, sila = beh ? signal : klidSignal * .85;
+      const a0 = vDoc1.vidi ? sy - 60 : (pd?.y ?? 0) - 60, a1 = vOcas.vidi ? pd.y + pd.h : sy + vh + 60;
+      if (A.on && (vDoc1.vidi || vOcas.vidi || A.sviti)) signaly(A, beh ? (A.L + 20 * U + f * roz) % roz : fazeKlidu, roz, sila, beh ? 0 : A.c.uvodL, a0, a1);
+      if (B.on && (vVyvod.vidi || vDoc2.vidi || B.sviti)) signaly(B, beh ? f * roz : fazeKlidu, roz, sila, 0, sy - 60, sy + vh + 60);
       if (A.zdirka && vOcas.vidi) { const p = z1((show.hraje ? show.puls : Math.exp(-f * 5)) * signal); if (p !== A.puls) { A.puls = p; A.zdirka.style.setProperty('--puls', p); } }
     }
   }
-  const prepni = (v, je, s) => { if (v.vidi !== je) { v.vidi = je; v.g.style.display = je ? '' : 'none'; if (v === vDoc2) konceB.style.display = je ? '' : 'none'; s.podpis = ''; } };
+  const prepni = (v, je, s) => { if (v.vidi !== je) { v.vidi = je; v.g.style.display = je ? '' : 'none'; if (v.konce.parentNode === kabel) v.konce.style.display = je ? '' : 'none'; s.podpis = ''; } };
 
   // ------------------------------------------------------------------ when to rebuild
   let ceka = 0;

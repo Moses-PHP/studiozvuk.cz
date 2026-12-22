@@ -37,6 +37,7 @@ const cisla = '<div class="pu-cisla" aria-hidden="true"><i>10</i><i>5</i><i>0</i
 const tahac = (id, popis, hodnota, vypln = '') => `<div class="pu-tah" data-tah="${id}">
   <input type="range" min="0" max="100" step="5" value="${Math.round(hodnota * 100)}" aria-label="${popis}" aria-orientation="vertical">
   <div class="pu-draha">${stupnice}${vypln ? '' : cisla}<i class="pu-drazka">${vypln}</i></div><div class="pu-jezdec"><i class="pu-cap"></i></div></div>`;
+const hrajIkony = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pu-ik-hraj" d="M8 5.500L18 12L8 18.500Z"/><path class="pu-ik-stop" d="M7 7H17V17H7Z"/><circle class="pu-ik-nacita" cx="12" cy="12" r="8" pathLength="100"/></svg>';
 const srouby = n => Array.from({ length: n }, (_, i) => `<i class="pu-sroub s${i}"></i>`).join('');
 
 export function init({ klid }) {
@@ -44,6 +45,7 @@ export function init({ klid }) {
   const casti = [];
   if (zvuk) casti.push(zvukovyPult(zvuk, klid));
   if (sv) casti.push(svetelnyPult(sv, klid));
+  if (zvuk || sv) plovouciStop();
   return { tik(t, dt) { for (const c of casti) c(t, dt); } };
 }
 
@@ -63,9 +65,20 @@ function tahace(pult, klid, hodnoty, poZmene) {
     input.setAttribute('aria-valuetext', `${Math.round(vychozi * 100)} %`);
     input.addEventListener('input', () => nastav(input.value / 100, .07));
 
-    let y0, p0, draha, yPred, tPred, rychlost, tuk = 0, yTuk = 0, hnul;
+    let y0, p0, draha, yPred, tPred, rychlost, tuk = 0, yTuk = 0, hnul, klep = null;
+    // A finger drags only the cap (touch-action in pulty.css). Next to it a swipe scrolls the page and a tap sends the cap there.
+    el.addEventListener('pointerup', e => {
+      if (!klep || e.pointerId !== klep.id) return;
+      const { y } = klep; klep = null;
+      if (Math.abs(e.clientY - y) > 8) return;
+      const r = el.getBoundingClientRect(), cap = f.jezdec.firstElementChild.offsetHeight;
+      input.focus({ preventScroll: true }); tuk = e.timeStamp; yTuk = e.clientY;
+      nastav(1 - (e.clientY - r.top - cap / 2) / (r.height - cap), .1);
+    });
+    el.addEventListener('pointercancel', () => { klep = null; });
     el.addEventListener('pointerdown', e => {
       if (e.button || f.drzi) return;
+      if (e.pointerType === 'touch' && !e.target.closest('.pu-cap')) { klep = { id: e.pointerId, y: e.clientY }; return; }
       e.preventDefault();                       // keep the page from selecting text, focus is moved by hand
       input.focus({ preventScroll: true });
       if (e.timeStamp - tuk < 340 && Math.abs(e.clientY - yTuk) < DVOJKLIK) { tuk = 0; nastav(f.vychozi, .16); return; }
@@ -131,15 +144,57 @@ function zapinani(pult, klid, zapni) {
   return s;
 }
 
+// The same play button is on both desks, so the band can be started and stopped wherever the visitor stands.
+function hrajTlacitko(pult) {
+  const b = pult.querySelector('.pu-hraj'), napis = b.querySelector('span');
+  b.addEventListener('click', () => show.emit('hrat'));   // synchronous, audio needs the user gesture
+  show.on('hraje', (d = {}) => {
+    const hraje = d.hraje ?? show.hraje;
+    b.dataset.stav = d.nacita ? 'nacita' : hraje ? 'hraje' : 'stoji';
+    b.setAttribute('aria-busy', !!d.nacita);
+    napis.textContent = d.nacita ? 'Načítám' : hraje ? 'Zastavit kapelu' : 'Pustit kapelu';
+  });
+  b.dataset.stav = show.hraje ? 'hraje' : 'stoji';
+}
+
+// ---------- floating stop ----------
+function plovouciStop() {
+  // The band may play anywhere on the page (the microphone starts it above the stage, and it goes on down to the contact),
+  // so there is a way to stop it wherever no play button of the desks is on screen.
+  const stop = document.createElement('button');
+  stop.type = 'button'; stop.className = 'pu-stop'; stop.title = 'Zastavit kapelu'; stop.inert = true;
+  stop.setAttribute('aria-label', 'Zastavit kapelu');
+  stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7H17V17H7Z"/></svg>';
+  document.body.append(stop);
+  let pryc = false;
+  const ukazStop = () => {
+    const je = show.hraje && pryc;
+    if (!je && document.activeElement === stop) {      // do not drop the keyboard user, go on from the heading in view
+      const nadpisy = [...document.querySelectorAll('main h2')].filter(h => getComputedStyle(h).visibility === 'visible'), cil = nadpisy.findLast(h => h.getBoundingClientRect().top < innerHeight * .7) ?? nadpisy[0];
+      if (cil) { cil.tabIndex = -1; cil.focus({ preventScroll: true }); }
+    }
+    stop.classList.toggle('je', je); stop.inert = !je;
+  };
+  stop.addEventListener('click', () => show.emit('hrat'));
+  show.on('hraje', ukazStop);
+  const videt = new Map([...document.querySelectorAll('.pu-hraj')].map(b => [b, false]));
+  const io = new IntersectionObserver(z => { for (const q of z) videt.set(q.target, q.isIntersecting); pryc = ![...videt.values()].includes(true); ukazStop(); }, { rootMargin: '-25% 0px 0px 0px', threshold: .6 });   // the top belongs to the sticky stage
+  for (const b of videt.keys()) io.observe(b);
+  // at the end of the page it steps up from the footer to the floor of the contact
+  const pata = document.querySelector('footer');
+  if (pata) new IntersectionObserver(z => stop.classList.toggle('nad-patou', z.at(-1).isIntersecting), { rootMargin: '0px 0px -40px 0px' }).observe(pata);
+}
+
 // ---------- sound desk ----------
 function zvukovyPult(pult, klid) {
   pult.innerHTML = `${srouby(4)}
-  <div class="pu-text"><h2>Smíchejte si kapelu</h2><p class="pu-veta">Každý nástroj na pódiu má svůj tahač.</p><p class="pu-chyba" role="status"></p>
-    <button type="button" class="pu-hraj"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pu-ik-hraj" d="M8 5.500L18 12L8 18.500Z"/><path class="pu-ik-stop" d="M7 7H17V17H7Z"/><circle class="pu-ik-nacita" cx="12" cy="12" r="8" pathLength="100"/></svg><span>Pustit kapelu</span></button></div>
+  <div class="pu-text"><h2>Teď zvučíte vy</h2><p class="pu-veta">Pusťte kapelu a srovnejte nástroje. V publiku každý poslouchá ten svůj.</p><p class="pu-chyba" role="status"></p>
+    <button type="button" class="pu-hraj">${hrajIkony}<span>Pustit kapelu</span></button></div>
   <div class="pu-kanaly" role="group" aria-label="Zvukový pult">${KANALY.map(([k, nazev, koho]) => `<div class="pu-kanal" data-kanal="${k}">
     <div class="pu-tahy">${tahac(k, `Hlasitost: ${nazev.toLowerCase()}`, show.fader[k])}<div class="pu-vu" aria-hidden="true">${'<i></i>'.repeat(DILKU)}</div></div>
     ${koho ? `<button type="button" class="pu-klapka pu-mute" aria-pressed="${show.mute[k]}" aria-label="Ztlumit ${koho}" title="Ztlumit ${koho}"><span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M5 9H9L15 4V20L9 15H5Z"/><path class="pu-zni" d="M20 8.500A5 5 0 0 1 20 15.500M24 5A10 10 0 0 1 24 19"/><path class="pu-nezni" d="M21 9L27 15M27 9L21 15"/></svg></span></button>` : ''}
-    <div class="pu-stitek" aria-hidden="true">${nazev}</div></div>`).join('')}</div>`;
+    <div class="pu-stitek" aria-hidden="true">${nazev}</div></div>`).join('')}</div>
+  <div class="pu-celo"><a class="pu-dal" href="#pult-svetla"><span>Dál ke světlům</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M5 12.500L12 19.500L19 12.500"/></svg></a></div>`;
 
   const tahy = tahace(pult, klid, show.fader, k => show.emit('zmena', { klic: 'fader.' + k }));
   const stav = zapinani(pult, klid, t => { tahy.uvitej(t); setTimeout(priprav, 900); });   // after the greeting, not during it
@@ -153,40 +208,16 @@ function zvukovyPult(pult, klid) {
     });
   }
 
-  const hraj = pult.querySelector('.pu-hraj'), napis = hraj.querySelector('span'), chyba = pult.querySelector('.pu-chyba');
-  hraj.addEventListener('click', () => show.emit('hrat'));   // synchronous, audio needs the user gesture
+  hrajTlacitko(pult);
+  const chyba = pult.querySelector('.pu-chyba');
   show.on('hraje', (d = {}) => {
-    const hraje = d.hraje ?? show.hraje, stavTl = d.nacita ? 'nacita' : hraje ? 'hraje' : 'stoji';
-    hraj.dataset.stav = stavTl;
-    hraj.setAttribute('aria-busy', !!d.nacita);
-    napis.textContent = d.nacita ? 'Načítám' : hraje ? 'Zastavit kapelu' : 'Pustit kapelu';
     chyba.textContent = d.chyba ? 'Zvuk se nepodařilo spustit. Zkuste to znovu.' : '';
     pult.classList.toggle('ma-chybu', !!d.chyba);
   });
-  hraj.dataset.stav = show.hraje ? 'hraje' : 'stoji';
 
   // The crew's own recording is named while it plays.
   const veta = pult.querySelector('.pu-veta'), puvodni = veta.textContent;
   show.on('hraje', ({ hraje } = {}) => { veta.textContent = hraje && skladba.nazev ? `Hraje ${[skladba.nazev, skladba.autor].filter(Boolean).join(', ')}` : puvodni; });
-
-  // The music goes on down the page, so there is a way to stop it once the desks are out of sight.
-  const stop = document.createElement('button');
-  stop.type = 'button'; stop.className = 'pu-stop'; stop.title = 'Zastavit kapelu'; stop.inert = true;
-  stop.setAttribute('aria-label', 'Zastavit kapelu');
-  stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7H17V17H7Z"/></svg>';
-  document.body.append(stop);
-  let pryc = false;
-  const ukazStop = () => {
-    const je = show.hraje && pryc;
-    if (!je && document.activeElement === stop) {      // do not drop the keyboard user, go on from the heading in view
-      const nadpisy = [...document.querySelectorAll('main h2')], cil = nadpisy.findLast(h => h.getBoundingClientRect().top < innerHeight * .7) ?? nadpisy[0];
-      if (cil) { cil.tabIndex = -1; cil.focus({ preventScroll: true }); }
-    }
-    stop.classList.toggle('je', je); stop.inert = !je;
-  };
-  stop.addEventListener('click', () => show.emit('hrat'));
-  show.on('hraje', ukazStop);
-  new IntersectionObserver(z => { pryc = !z.at(-1).isIntersecting; ukazStop(); }).observe(pult.closest('#stage') ?? pult);
 
   const metry = [...pult.querySelectorAll('.pu-kanal')].map(el => ({ k: el.dataset.kanal, led: [...el.querySelectorAll('.pu-vu i')].reverse(), v: 0, spicka: 0, drzi: 0, sviti: 0, tecka: -1 }));
   return (t, dt) => {
@@ -215,7 +246,8 @@ function svetelnyPult(pult, klid) {
   const obrazek = n => `<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M5 4H43"/>${Array.from({ length: n }, (_, i) => paprsek(24 + (i - (n - 1) / 2) * (n > 3 ? 9.5 : n > 2 ? 12 : 16), 4, 20)).join('')}</svg>`;
 
   pult.innerHTML = `${srouby(4)}
-  <div class="pu-text"><h2>Posviťte si na ni</h2><p>Vyberte barvy a pohyb, nebo světla namiřte rukou.</p></div>
+  <div class="pu-text"><h2>A taky svítíte</h2><p>Vyberte barvy a pohyb, nebo namiřte světla rukou. Třeba do publika.</p>
+    <button type="button" class="pu-hraj">${hrajIkony}<span>Pustit kapelu</span></button></div>
   <div class="pu-ovladani" role="group" aria-label="Světelný pult">
     <div class="pu-trojice">${TAHACE.map(([k, n]) => `<div class="pu-sloupek">${tahac(k, n, svetla[k], '<b class="pu-vypln"></b>')}<span class="pu-popis" aria-hidden="true">${n}</span></div>`).join('')}</div>
     <div class="pu-sklo">
@@ -226,7 +258,7 @@ function svetelnyPult(pult, klid) {
           <g class="pu-svazky">${Array.from({ length: HLAV }, (_, i) => `<path fill="url(#pu-g${i})"/>`).join('')}</g>
           <path class="pu-portal" d="M8 94V8H152V94"/><path class="pu-hlavy" d="${Array.from({ length: HLAV }, (_, i) => `M${32 + i * 24} 14v.01`).join('')}"/></svg>
         <svg class="pu-kapela" viewBox="0 0 560 160" aria-hidden="true"><path d="M30 156H530M205 152V40M355 152V40M170 38H240M320 38H390"/><rect x="60" y="70" width="80" height="86" rx="10"/><rect x="420" y="70" width="80" height="86" rx="10"/><circle cx="100" cy="116" r="18"/><circle cx="460" cy="116" r="18"/><rect x="222" y="48" width="50" height="38" rx="8"/><rect x="288" y="48" width="50" height="38" rx="8"/><circle cx="280" cy="114" r="40"/></svg>
-        <div class="pu-mir"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9"/><path d="M24 24v.01M20 7L24 3L28 7M20 41L24 45L28 41M7 20L3 24L7 28M41 20L45 24L41 28"/></svg></div></div>
+        <div class="pu-mir"><i class="pu-uchop"></i><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9"/><path d="M24 24v.01M20 7L24 3L28 7M20 41L24 45L28 41M7 20L3 24L7 28M41 20L45 24L41 28"/></svg></div></div>
     </div>
     <div class="pu-akce">
       <button type="button" class="pu-klapka pu-prepinac" data-prep="doRytmu" aria-pressed="${svetla.doRytmu}"><span><i class="pu-led"></i>Do rytmu</span></button>
@@ -238,6 +270,7 @@ function svetelnyPult(pult, klid) {
 
   const $ = s => pult.querySelector(s), $$ = s => [...pult.querySelectorAll(s)];
   const zmena = klic => show.emit('zmena', { klic: 'svetla.' + klic });
+  hrajTlacitko(pult);
   const tahy = tahace(pult, klid, svetla, zmena);
   const stav = zapinani(pult, klid, t => tahy.uvitej(t));
 
@@ -270,20 +303,29 @@ function svetelnyPult(pult, klid) {
   };
   const mir2 = (x, y, cas) => { cil.x = omez(x); cil.y = omez(y); mirCas = cas; nastavPohyb('rucne'); popisMireni(); zmena('mireni'); };
   popisMireni();
-  let ram, xyTuk = 0, xyX = 0, xyY = 0;
+  let ram, xyTuk = 0, xyX = 0, xyY = 0, ceka = null;
+  const zamer = (e, cas) => mir2((e.clientX - ram.left) / ram.width, (e.clientY - ram.top) / ram.height, cas);
+  const chyt = e => { ram = xy.getBoundingClientRect(); tahne = true; xy.classList.add('drzi'); xy.setPointerCapture(e.pointerId); zamer(e, .1); };
   xy.addEventListener('pointerdown', e => {
     if (e.button || tahne) return;
+    // A finger off the mark may be on its way down the page: wait whether it taps, goes sideways (then it aims) or scrolls (pointercancel).
+    if (e.pointerType === 'touch' && !e.target.closest('.pu-uchop')) { ceka = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     e.preventDefault(); xy.focus({ preventScroll: true });
     if (e.timeStamp - xyTuk < 340 && Math.hypot(e.clientX - xyX, e.clientY - xyY) < DVOJKLIK) { xyTuk = 0; mir2(.5, .6, .14); return; }
     xyTuk = e.timeStamp; xyX = e.clientX; xyY = e.clientY;
-    ram = xy.getBoundingClientRect(); tahne = true; xy.classList.add('drzi'); xy.setPointerCapture(e.pointerId);
-    mir2((e.clientX - ram.left) / ram.width, (e.clientY - ram.top) / ram.height, .1);
+    chyt(e);
   });
   xy.addEventListener('pointermove', e => {
+    if (ceka?.id === e.pointerId) { const dx = Math.abs(e.clientX - ceka.x); if (dx > 6 && dx > Math.abs(e.clientY - ceka.y)) { ceka = null; chyt(e); } return; }
     if (!tahne) return;
     if (Math.hypot(e.movementX, e.movementY) > 1) xyTuk = 0;
-    mir2((e.clientX - ram.left) / ram.width, (e.clientY - ram.top) / ram.height, .06);
+    zamer(e, .06);
   });
+  xy.addEventListener('pointerup', e => {
+    if (ceka?.id === e.pointerId && Math.hypot(e.clientX - ceka.x, e.clientY - ceka.y) < 9) { ram = xy.getBoundingClientRect(); xyTuk = e.timeStamp; xyX = e.clientX; xyY = e.clientY; zamer(e, .1); }
+    ceka = null;
+  });
+  xy.addEventListener('pointercancel', () => { ceka = null; });
   for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) xy.addEventListener(u, () => { tahne = false; xy.classList.remove('drzi'); });
   xy.addEventListener('keydown', e => {
     const s = e.shiftKey ? .15 : .05, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];

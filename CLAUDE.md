@@ -8,7 +8,7 @@ Landing page Studia Zvuk (zvučení a svícení akcí). Čisté HTML, CSS a ES m
 
 ## Struktura
 - `index.html`, `404.html` – obsah; portfolio mezi značkami `akce:start` a `akce:end` je vygenerované.
-- `js/hlavni.js` – jediná smyčka, `js/show.js` – společný stav a události. Moduly: `kabel` (+ `pohyb`), `stage` (pódium na canvasu), `pulty` (zvuk a světla), `zvuk` (přehrávání), `obsah` (galerie), `tvary` (křivky loga).
+- `js/hlavni.js` – jediná smyčka, `js/show.js` – společný stav a události. Moduly: `kabel` (+ `pohyb`), `stage` (pódium na canvasu), `pulty` (zvuk a světla), `zvuk` (přehrávání), `stanice` (mikrofon, kamera a světla u kontaktu v provozu), `obsah` (galerie), `tvary` (křivky loga).
 - `css/` – jeden soubor na modul, barvy a křivky v `zaklad.css`.
 - `audio/` – `kapela.js` je vestavěná kapela, `mix.json` popisuje vlastní nahrávku.
 - `v1/` (kopie starého webu) a `navrhy/` (studie stylů) neměnit.

@@ -10,13 +10,14 @@ Nový web Studia Zvuk. Živý web (Endora) zůstává beze změny, dokud v2 nen�
 
 ## Hotovo (22. 12. 2026)
 - Celá stránka: logo psané jedním tahem, kabel, pódium s kapelou, oba pulty, portfolio s galerií, mikrofon, kamera, tým, kontakt, 404.
+- Pohotovost a start kapely: odklepání, tma, naplno i s publikem. Mikrofon pustí jen zpěv, kamera ukazuje živé pódium, závěr ve světlech z pultu.
 - Vestavěná syntetická kapela, než přijdou vlastní stopy; nástroj a návod pro vlastní stopy (`docs/STOPY.md`).
 - Portfolio z `obsah/akce.json`, zatím jedna akce z v1.
 - Panel na doladění pohybu kabelu (`?ladeni`).
-- Projito v Chromiu ve čtyřech velikostech, základní průchod ve Firefoxu a WebKitu.
+- Projito v Chromiu v sedmi velikostech od 360 px a na telefonu na šířku. Firefox a WebKit prošly jen před poslední revizí, projít znovu.
 
 ## Čeká na Studio Zvuk
-1. Projít stránku a doladit animace.
+1. Projít stránku a doladit animace, hlavně start kapely a tmavý závěr stránky.
 2. Poslechnout vestavěnou kapelu, hlavně syntetický zpěv; dodat vlastní stopy.
 3. Fotky a seznam akcí do portfolia, případně videa. Zkontrolovat popisky stávajících fotek.
 4. Správný e-mail: `robin@studiozvuk.cz`, nebo `info@studiozvuk.cz`? V1 měla v textu robin@ a v odkazu info@, v2 má zatím obojí robin@.

@@ -20,7 +20,7 @@ Nový web Studia Zvuk. Živý web (Endora) zůstává beze změny, dokud v2 nen�
 1. Projít stránku a doladit animace, hlavně start kapely a tmavý závěr stránky.
 2. Poslechnout vestavěnou kapelu, hlavně syntetický zpěv; dodat vlastní stopy.
 3. Fotky a seznam akcí do portfolia, případně videa. Zkontrolovat popisky stávajících fotek.
-4. Správný e-mail: `robin@studiozvuk.cz`, nebo `info@studiozvuk.cz`? V1 měla v textu robin@ a v odkazu info@, v2 má zatím obojí robin@.
+4. E-mail je `robin@studiozvuk.cz` (potvrzeno 22. 12. 2026; `info@` v odkazu na V1 byla chyba). Texty nových sekcí uživatel 22. 12. prozatím schválil.
 
 ## Před spuštěním
 1. Zkouška na skutečném iPhonu a Androidu: plynulost, zvuk po prvním kliknutí, přepínač tichého režimu, příchozí hovor.

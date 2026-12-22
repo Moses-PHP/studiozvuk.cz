@@ -1,0 +1,12 @@
+:root{--zluta:#ffcd59;--ink:#1d1c1a;--noc:#141312;--pult:#d9d4ca;--pult-tmavy:#c6c0b4;--teal:#0bb5ca;--orange:#ff9200;--fial:#a873b4;
+--bici:#ff8d6b;--basa:#7ec8ff;--kytara:#b9e07a;--zpev:#ffd45e;--svetla:#d9a5ea;
+--ven:cubic-bezier(.2,.8,.2,1);--pruzne:cubic-bezier(.2,1.6,.4,1);--okraj:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;position:relative;background:var(--zluta);color:var(--ink);font:400 18px/1.5 'Titillium Web',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:900;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+img,svg{max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.tlacitko{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:20px;text-decoration:none}

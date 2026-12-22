@@ -1,2 +1,44 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Studio Zvuk – návrhy</title><meta http-equiv="refresh" content="0;url=navrhy/kabel.html"></head><body><a href="navrhy/kabel.html">Návrhy webu Studio Zvuk</a></body></html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Studio Zvuk – ozvučení a osvětlení akcí</title>
+<link rel="stylesheet" href="css/zaklad.css">
+<link rel="stylesheet" href="css/kabel.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/pulty.css">
+<link rel="stylesheet" href="css/obsah.css">
+<script type="module" src="js/hlavni.js"></script>
+</head>
+<body>
+<svg id="kabel" aria-hidden="true"></svg>
+<main>
+  <section id="uvod" class="uvod">
+    <div class="uvod-logo" id="logo"></div>
+    <div class="uvod-text"><h1>Zvučíme a svítíme</h1><p>Koncerty, festivaly a další akce. Od malého klubu po velké venkovní pódium.</p>
+    <a class="tlacitko" href="tel:+420774743717">Zavolat 774 743 717</a></div>
+  </section>
+
+  <section id="stage" class="stage">
+    <div class="podium" id="podium"></div>
+    <div class="pult pult-zvuk" id="pult-zvuk"></div>
+    <div class="pult pult-svetla" id="pult-svetla"></div>
+  </section>
+
+  <section id="akce" class="akce"></section>
+
+  <section id="nahravame" class="sluzba"><div class="stanice" data-stanice="mikrofon"></div>
+    <div><h2>Nahráváme a mícháme</h2><p>Hudební nástroje i hlas. Postaráme se o mix a mastering.</p></div></section>
+  <section id="natacime" class="sluzba obracene"><div class="stanice" data-stanice="kamera"></div>
+    <div><h2>Natáčíme a stříháme</h2><p>Videoklipy, záznamy koncertů a další video včetně postprodukce.</p></div></section>
+
+  <section id="tym" class="tym"></section>
+
+  <section id="kontakt" class="kontakt"><h2>Zapojte nás</h2>
+    <a class="zdirka-tlacitko" href="tel:+420774743717"><i class="zdirka" data-zdirka="kontakt"></i>774 743 717</a>
+    <p>Robin Klose, <a href="mailto:robin@studiozvuk.cz">robin@studiozvuk.cz</a></p></section>
+</main>
+</body>
+</html>

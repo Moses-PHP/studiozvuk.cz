@@ -1,0 +1,24 @@
+// Shared state of the show. Desks write it, the audio engine and the stage read it.
+const posluchaci = {};
+export const show = {
+  zapojeno: false,          // the cable reached the stage box, the stage has power
+  hraje: false,             // audio is running
+  bpm: 112, doby: 32,       // tempo and loop length in beats, set by the engine
+  doba: 0,                  // current position in beats (float, 0..doby), set every frame by the engine
+  puls: 0,                  // 0..1 kick envelope before faders, for sound-to-light
+  fader: { bici: .8, basa: .75, kytara: .7, zpev: .75, hlavni: .8 },
+  mute: { bici: false, basa: false, kytara: false, zpev: false },
+  uroven: { bici: 0, basa: 0, kytara: 0, zpev: 0, hlavni: 0 }, // 0..1 after faders and mutes, set every frame by the engine
+  svetla: {
+    intenzita: .8, kour: .5,
+    barvy: ['#a873b4', '#0bb5ca', '#ff9200'],   // colours assigned to the heads in turn
+    pohyb: 'houpani',                           // stoji | houpani | kriz | vlna | rucne
+    rychlost: .5,
+    mireni: { x: .5, y: .6 },                   // aim for "rucne", 0..1 of the stage
+    doRytmu: true, blackout: false,
+    blinder: 0,                                 // 0..1, set by the light desk, decays there
+  },
+  on(jmeno, fn) { (posluchaci[jmeno] ??= []).push(fn); },
+  emit(jmeno, data) { (posluchaci[jmeno] ?? []).forEach(fn => fn(data)); },
+};
+// Events: 'zapojeno', 'hrat' (request to toggle playback, always emitted inside a user gesture), 'hraje' (state changed), 'zmena' (a desk value changed)

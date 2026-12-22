@@ -1,0 +1,146 @@
+/* Content layout: intro, services, portfolio, team, contact, footer, lightbox.
+   Proportions follow navrhy/kabel.html. The cable runs in free lanes beside #akce and #tym. */
+main{--pas:9vw;--pas-l:var(--pas);--pas-r:var(--pas);--bez-akce:cubic-bezier(.2,.8,.2,1)}
+/* phones: one wider lane on the side where the cable runs, right in the portfolio, left from there on */
+@media(max-width:760px){main{--pas:14px;--lano:clamp(34px,9.5vw,64px)}.akce{--pas-r:var(--lano)}.tym,.sluzba{--pas-l:var(--lano)}}
+main>section{position:relative;padding-inline:6vw}
+main>section h2{font-size:clamp(38px,5vw,80px)}
+
+/* ---- intro ---- */
+.uvod{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:5vw}
+.uvod-logo>svg{display:block;width:min(100%,86svh);height:auto}
+.uvod h1{font-size:clamp(40px,5.6vw,88px)}
+.uvod-text p{font-size:clamp(18px,1.6vw,23px);margin:20px 0 28px;max-width:34ch}
+.uvod .tlacitko{position:relative;z-index:2}
+.uvod .tlacitko:hover{background:#000}
+
+/* ---- services (room for the cable and the station drawn next to the text) ---- */
+.sluzba{min-height:108svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8vw}
+.sluzba p{margin-top:20px;font-size:20px;max-width:40ch;text-wrap:pretty}
+.sluzba.obracene .stanice{order:2}
+.stanice{position:relative;width:100%;margin:auto}
+.stanice[data-stanice=mikrofon]{max-width:290px;aspect-ratio:290/360}
+.stanice[data-stanice=kamera]{max-width:540px;aspect-ratio:540/355}
+
+/* ---- portfolio ---- */
+.akce{z-index:2;padding:clamp(100px,20vh,230px) var(--pas-r) clamp(80px,14vh,160px) var(--pas-l)}
+.udalost{margin-top:clamp(36px,6vh,72px)}
+.udalost+.udalost{margin-top:clamp(72px,12vh,140px);padding-top:clamp(36px,6vh,72px);border-top:8px solid var(--ink);border-radius:4px}
+.udalost-hlava{display:grid;grid-template-columns:minmax(0,7fr) minmax(min(300px,40%),5fr);gap:2vw 5vw;align-items:end;margin-bottom:clamp(20px,3vw,40px)}
+.udalost-meta{font-weight:600;font-size:clamp(17px,1.4vw,21px);margin-bottom:12px}
+.udalost-nadpis h3{font-size:clamp(32px,4.2vw,68px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.udalost-text{display:grid;justify-items:start;gap:22px}
+.udalost-popis{font-size:clamp(18px,1.5vw,22px);max-width:38ch;text-wrap:pretty}
+.udalost-vse{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;white-space:nowrap;border:3px solid var(--ink);border-radius:99px;font-weight:700;font-size:18px;text-decoration:none;transition:background .25s,color .25s}
+.udalost-vse:hover{background:var(--ink);color:#fff}
+
+/* Justified rows from the photo aspect ratio (--pomer): every row has one height, nothing is cropped. */
+.galerie{--v:34vw;--g:clamp(8px,1vw,14px);list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--g);align-items:flex-start}
+.galerie::after{content:"";order:99;flex:1.5 1 0;height:0;margin-top:calc(var(--g) * -1)}
+.foto{flex:var(--pomer) 1 calc(var(--pomer) * var(--v))}
+.foto.siroka{flex:1 1 100%}
+.foto a{display:block;border-radius:18px;overflow:hidden;background:#0000000f;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.foto img{display:block;width:100%;height:auto;border-radius:18px;transition:transform .7s var(--bez-akce)}
+.foto.siroka img{max-height:min(86svh,820px);object-fit:cover;object-position:50% 62%}
+@media(hover:hover){.foto a:hover img{transform:scale(1.025)}}
+@media(max-width:760px){
+  .galerie{--v:46vw}
+  .galerie::after{flex-grow:1}
+  .udalost-nadpis{margin-bottom:6px}
+  .udalost-hlava{grid-template-columns:minmax(0,1fr)}
+  .foto a,.foto img{border-radius:14px}
+}
+
+/* ---- team ---- */
+.tym{z-index:2;padding:clamp(70px,14vh,150px) var(--pas-r) clamp(60px,10vh,110px) var(--pas-l)}
+.tym-seznam{list-style:none;margin:clamp(28px,5vh,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}
+.tym-karta img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:18px}
+.tym-text h3{font-size:clamp(24px,2.2vw,32px);line-height:1.15;font-weight:900;margin-top:16px}
+.tym-text p{font-size:20px;font-weight:600}
+.tym-ig{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;text-underline-offset:4px}
+@media(max-width:760px){
+  .tym-seznam{grid-template-columns:minmax(0,1fr);gap:22px}
+  .tym-karta{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:18px;align-items:center}
+  .tym-karta img{border-radius:14px}
+  .tym-text h3{margin-top:0;font-size:24px}
+  .tym-text p{font-size:18px}
+}
+
+/* ---- contact ---- */
+.kontakt{min-height:92svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;z-index:2}
+.kontakt h2{margin-bottom:22px}
+.zdirka-tlacitko{margin-bottom:18px}
+.kontakt h2{font-size:clamp(40px,6vw,96px)}
+.zdirka-tlacitko{position:relative;z-index:2;display:flex;align-items:center;gap:var(--mezera);--vlevo:30px;--mezera:22px;background:var(--ink);color:#fff;border-radius:26px;padding:26px 44px 26px var(--vlevo);text-decoration:none;font-weight:900;font-size:clamp(26px,4vw,54px);line-height:1;transition:transform .5s var(--pruzne)}
+/* Plugged in: light pours out of the socket and turns the button over, number included, so it stays readable all the way. */
+.zdirka-tlacitko::after{content:attr(data-cislo);content:attr(data-cislo)/"";position:absolute;inset:0;display:flex;align-items:center;padding-left:calc(var(--vlevo) + var(--zdirka,46px) + var(--mezera));border-radius:inherit;background:#fff;color:var(--ink);clip-path:circle(0 at calc(var(--vlevo) + var(--zdirka,46px)/2) 50%);transition:clip-path .55s cubic-bezier(.3,.1,.3,1)}
+.zdirka-tlacitko .zdirka{z-index:1}
+:where(.zdirka-tlacitko .zdirka){flex:none;width:46px;height:46px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 9px #8d8a84;transition:box-shadow .4s}
+.zdirka-tlacitko.zapojeno{transform:scale(1.06)}
+.zdirka-tlacitko.zapojeno::after{clip-path:circle(150% at calc(var(--vlevo) + var(--zdirka,46px)/2) 50%)}
+.zdirka-tlacitko:focus-visible{outline-offset:6px}
+.kontakt-radek{font-size:clamp(18px,1.5vw,22px)}
+.kontakt-radek a{display:inline-block;padding:10px 2px;font-weight:600;text-underline-offset:4px}
+@media(max-width:760px){.zdirka-tlacitko{--vlevo:20px;--mezera:14px;padding:20px 26px 20px var(--vlevo)}}
+
+/* ---- footer ---- */
+.paticka{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:28px 6vw 36px;font-size:16px}
+.paticka a{display:inline-block;padding:10px 2px;font-weight:600;text-underline-offset:3px}
+
+/* ---- phones: sections are stacked, stations above the text ---- */
+@media(max-width:760px){
+  main>section{padding-inline:max(14px,6vw)}
+  .uvod,.sluzba{grid-template-columns:minmax(0,1fr);align-content:center}
+  .uvod{padding-top:70px;gap:9vh}
+  .uvod-logo>svg{width:min(82%,46svh)}
+  main>.sluzba{min-height:92svh;gap:7vh;padding-left:calc(var(--pas-l) + 6px)}
+  main>.sluzba.obracene{gap:calc(5vh + 9vw)} /* the cable gets from the camera to the lane above the heading */
+  .sluzba.obracene .stanice{order:0}
+  .stanice[data-stanice=mikrofon]{max-width:170px}
+  .stanice[data-stanice=kamera]{max-width:80%}
+}
+
+@media(min-width:761px) and (orientation:portrait){.sluzba{min-height:74svh}.kontakt{min-height:78svh}}
+
+/* ---- no script: nothing would be drawn, so leave out the empty places ---- */
+html:not(.js) :is(#stage,.stanice){display:none}
+html:not(.js) main>.sluzba{display:block;min-height:0;padding-block:7vh}
+
+/* ---- reveal on scroll (js adds .vidno; without script everything is just visible) ---- */
+.js .odkryt{opacity:0;transform:translateY(26px);transition:opacity .7s var(--bez-akce),transform .8s var(--bez-akce);transition-delay:calc(min(var(--i,0),4) * 70ms)}
+.js .odkryt.vidno{opacity:1;transform:none}
+
+/* ---- lightbox (native <dialog>, built by js/obsah.js) ---- */
+.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--noc);color:#fff;overflow:hidden;opacity:0;touch-action:none;overscroll-behavior:contain}
+.lb[open]{display:block}
+.lb.otevreno{opacity:1}
+.lb.animuje{transition:opacity .32s ease}
+.lb::backdrop{background:transparent}
+.lb-scena{position:absolute;inset:76px clamp(64px,7vw,110px) 84px;display:grid;place-items:center}
+.lb-obr{display:block;border-radius:6px;background:#00000040;will-change:transform,opacity;user-select:none;-webkit-user-drag:none;max-width:none;touch-action:none;cursor:grab}
+.lb-obr:active{cursor:grabbing}
+.lb-hlava{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(16px,2.4vw)}
+.lb-nadpis{display:grid;gap:2px;min-width:0}
+.lb-nadpis strong{font-weight:700;font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-pocet{font-size:15px;opacity:.75}
+.lb-popisek{position:absolute;left:0;right:0;bottom:0;padding:18px max(76px,8vw) 22px;text-align:center;font-size:16px;line-height:1.4;color:#ffffffc7;min-height:84px;display:grid;align-items:start}
+.lb-tl{display:inline-grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--zluta);color:var(--ink);cursor:pointer;transition:transform .35s var(--pruzne),background .2s}
+.lb-tl:hover{transform:scale(1.08);background:#fff}
+.lb-tl:active{transform:scale(.95)}
+.lb-tl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.lb-tl:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.lb-dal,.lb-zpet{position:absolute;top:50%;margin-top:-26px}
+.lb-zpet{left:max(10px,1.6vw)}.lb-dal{right:max(10px,1.6vw)}
+.lb-tl[hidden]{display:none}
+@media(max-width:760px){
+  .lb-scena{inset:68px 0 104px}
+  .lb-popisek{padding:10px 76px 20px 16px;text-align:left;min-height:104px}
+  .lb-dal,.lb-zpet{top:auto;bottom:20px;margin-top:0}
+  .lb-zpet{left:auto;right:76px}.lb-dal{right:14px}
+  .lb-popisek{padding-right:140px}
+}
+@media(prefers-reduced-motion:reduce){
+  .js .odkryt{opacity:1;transform:none;transition:none}
+  .foto img,.lb.animuje,.zdirka-tlacitko,.zdirka-tlacitko::after{transition:none}
+  .foto a:hover img{transform:none}
+}

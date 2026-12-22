@@ -1,0 +1,20 @@
+{
+  "_napoveda": "Seznam akcí od nejnovější. datum je RRRR-MM-DD. Fotky: soubor leží v obsah/originaly/, první fotka je hlavní (velká přes celou šířku, pokud je na šířku). Po úpravě spusťte: python3 tools/akce.py",
+  "akce": [
+    {
+      "id": "endee-zluty-pes-2024",
+      "nazev": "ENDEE – Žlutý Pes Pardubice",
+      "misto": "Pardubice",
+      "datum": "2024-05-03",
+      "popis": "Velmi vydařený koncert jak zvukově a vizuálně, tak hlavně atmosférou.",
+      "fotky": [
+        { "soubor": "endee03.jpg", "alt": "Kapela na pódiu v klubu v tyrkysových a oranžových světlech, před ní zvednuté ruce publika" },
+        { "soubor": "endee01.jpg", "alt": "Kapela na pódiu ve fialovém a modrém osvětlení, v popředí siluety diváků" },
+        { "soubor": "endee05.jpg", "alt": "Houslista v červených kalhotách hraje na pódiu, za ním tyrkysová světla" },
+        { "soubor": "endee02.jpg", "alt": "Dva lidé u pódia natahují kabel k zavěšené reprosoustavě, černobílá fotografie" },
+        { "soubor": "endee04.jpg", "alt": "Dva muži se smějí a povídají si, černobílá fotografie" },
+        { "soubor": "endee06.jpg", "alt": "Člověk v bílém oblečení stojí za zábradlím u přepravních beden v zázemí klubu" }
+      ]
+    }
+  ]
+}

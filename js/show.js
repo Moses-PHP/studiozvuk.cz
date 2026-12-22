@@ -2,7 +2,10 @@
 const posluchaci = {};
 export const show = {
   zapojeno: false,          // the cable reached the stage box, the stage has power
-  hraje: false,             // audio is running
+  hraje: false,             // audio is running, count-in included; until then the stage stands by
+  odpocet: 0,               // stick hits left to beat one while the drummer counts in (4 to 0), otherwise 0
+  solo: null,               // channel heard alone, over faders and mutes (the microphone further down the page)
+  kamera: false,            // the camera display further down shows the stage, so it has to be drawn off screen too
   bpm: 112, doby: 32,       // tempo and loop length in beats, set by the engine
   doba: 0,                  // current position in beats (float, 0..doby), set every frame by the engine
   puls: 0,                  // 0..1 kick envelope before faders, for sound-to-light
@@ -21,4 +24,6 @@ export const show = {
   on(jmeno, fn) { (posluchaci[jmeno] ??= []).push(fn); },
   emit(jmeno, data) { (posluchaci[jmeno] ?? []).forEach(fn => fn(data)); },
 };
-// Events: 'zapojeno', 'hrat' (request to toggle playback, always emitted inside a user gesture), 'hraje' (state changed), 'zmena' (a desk value changed)
+// Events: 'zapojeno', 'hrat' (request to toggle playback, always emitted inside a user gesture; { hned: true } starts without
+// the count-in at the first sung note), 'hraje' (state changed), 'zmena' (a desk value changed), 'kontakt' (true/false: the
+// cable is plugged into the phone button)

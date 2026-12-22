@@ -1,18 +1,16 @@
-// Content behaviour: reveal on scroll and the photo lightbox (native <dialog>).
+// Content behaviour: photos lighting up on scroll and the photo lightbox (native <dialog>).
 // Standalone module, loaded by index.html; the page is complete without it (photos are plain links).
 const klid = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const dlouhe = () => (klid.matches ? 0 : 1);
 
-/* ---------- reveal on scroll ---------- */
+/* ---------- photos light up on scroll ---------- */
 function odkryvani() {
-  const cile = [...document.querySelectorAll(
-    '.akce-hlava, .udalost-hlava, .galerie .foto, .tym > h2, .tym-karta, .sluzba > div:last-child, .kontakt > h2, .kontakt-radek')];
-  document.querySelectorAll('.tym-karta').forEach((k, i) => k.style.setProperty('--i', i));
+  const cile = document.querySelectorAll('.galerie .foto');
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(zaznamy => {
     for (const z of zaznamy) if (z.isIntersecting) { z.target.classList.add('vidno'); io.unobserve(z.target); }
-  }, { threshold: .1, rootMargin: '0px 0px -6% 0px' });
+  }, { rootMargin: '0px 0px -30% 0px' });            // the plug travels at two thirds of the screen (pohyb.cara)
   for (const c of cile) { c.classList.add('odkryt'); io.observe(c); }
 }
 

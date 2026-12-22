@@ -2,7 +2,6 @@
 .pult{--vyska:calc(100svh - var(--podium,58svh));--cap-w:50px;--cap-h:27px;--stin:color-mix(in srgb,var(--pult-tmavy) 72%,var(--ink));--svetlo:color-mix(in srgb,var(--pult) 35%,#fff);--sklo:var(--ink);--sklo-2:color-mix(in srgb,var(--ink) 84%,#fff);
 position:relative;min-height:var(--vyska);display:grid;gap:clamp(18px,2.6vw,48px);grid-template-columns:minmax(0,.62fr) minmax(0,1.5fr);padding:clamp(16px,2.4svh,28px) var(--okraj) 0;
 background:var(--pult);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:inset 0 3px 0 var(--svetlo)}
-.pult:empty{display:none}
 /* tabbing through a desk must not leave the focused control under the sticky stage */
 .pult :is(button,input,.pu-xy){scroll-margin:calc(var(--podium,0px) + 14px) 0 14px}
 .pult *{-webkit-tap-highlight-color:transparent}
@@ -31,14 +30,14 @@ background:var(--pult);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:i
 .pu-cap{position:absolute;left:50%;top:100%;width:var(--cap-w);height:var(--cap-h);margin:calc(var(--cap-h)/-2) 0 0 calc(var(--cap-w)/-2);border-radius:7px;border:3px solid var(--ink);
 background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,linear-gradient(#fff 0 26%,var(--pult) 26% 74%,#fff 74%);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 30%,transparent);transition:transform .16s var(--ven)}
 .drzi .pu-cap{transform:scale(1.07)}
-.pu-tah input:focus-visible~.pu-jezdec .pu-cap{outline:3px solid var(--teal);outline-offset:3px}
+.pu-tah input:focus-visible~.pu-jezdec .pu-cap{outline:3px solid var(--ink);outline-offset:3px}
 @media(hover:hover){.pu-tah:hover:not(.drzi) .pu-cap{transform:scale(1.035)}}
 
 /* keys: a cap in a well, pressing sinks it */
 .pu-klapka{position:relative;display:block;min-height:44px;border-radius:11px;background:var(--stin)}
 .pu-klapka>span{position:absolute;inset:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;background:var(--pult);box-shadow:inset 0 2px 0 var(--svetlo);transition:transform .16s var(--ven)}
 .pu-klapka:active>span{transform:translateY(4px);transition-duration:.04s}
-.pult button:focus-visible{outline:3px solid var(--teal);outline-offset:3px;z-index:1}
+.pult button:focus-visible{z-index:1}
 
 /* ---------- sound desk ---------- */
 .pult-zvuk{padding-bottom:clamp(16px,2.4svh,28px)}
@@ -73,6 +72,7 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 /* stop button for the rest of the page, in the middle: the cable runs along both sides and so does the footer */
 .pu-stop{position:fixed;left:calc(50% - 30px);bottom:max(14px,1.6vw);z-index:20;display:grid;place-items:center;width:60px;height:60px;padding:0;border:4px solid var(--zluta);border-radius:50%;background:var(--ink);cursor:pointer;opacity:0;transform:scale(.4);visibility:hidden;transition:transform .35s var(--pruzne),opacity .2s,visibility 0s .2s}
 .pu-stop.je{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.pu-stop:focus-visible{outline-color:#fff;box-shadow:0 0 0 9px var(--ink)} /* floats over light and dark alike */
 .pu-stop:active{transform:scale(.94)}
 .pu-stop svg{width:32px;height:32px;fill:var(--zluta);stroke:var(--zluta);stroke-width:3.4;stroke-linejoin:round}
 
@@ -83,7 +83,7 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 .pu-trojice{display:flex;gap:2px;padding:12px 8px 7px;border-radius:14px;background:var(--pult-tmavy);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--pult-tmavy) 84%,var(--ink))}
 .pu-sloupek{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:4px}
 .pu-popis{font-weight:600;font-size:14px;line-height:1.3}
-.pu-sklo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:8px clamp(10px,1vw,16px);padding:10px;border-radius:16px;background:var(--sklo);color:#fff}
+.pu-sklo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:8px clamp(10px,1vw,16px);padding:10px;border-radius:16px;background:var(--sklo);color:#fff;--fokus:var(--zluta)}
 .pu-barvy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px}
 .pu-pohyby{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px}
 .pu-sklo .pu-klapka{background:#000}
@@ -184,5 +184,31 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 .pult{padding-top:9px;gap:6px;row-gap:6px}.pult h2{font-size:22px}.pu-text p{margin-top:0;line-height:1.25}
 .pu-ovladani{gap:5px}.pult-svetla .pu-tah{min-height:66px}.pu-trojice{padding:5px 5px 2px}.pu-barvy{padding:6px}.pu-pohyby{padding:0 6px 6px;margin-top:-5px}
 .pu-celo{height:32px}.pu-vystup{--zdirka:28px}
+}
+/* phone on its side: text beside the controls, everything as low as fingers allow */
+@media(max-height:480px) and (min-width:560px){
+.pult,.pult-svetla{grid-template-columns:clamp(128px,19vw,190px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 14px;padding:8px 16px 0;border-radius:16px 16px 0 0}
+.pult-zvuk{grid-template-rows:minmax(0,1fr);padding-bottom:8px}
+.pult .pu-text,.pult-zvuk .pu-text{display:block}.pult h2{font-size:clamp(20px,3.1vw,28px)}
+.pu-veta,.pult-svetla .pu-text p{display:none}
+.pult .pu-hraj{width:100%;min-width:0;min-height:46px;margin-top:10px;padding:0 10px;font-size:15px;gap:4px}
+.pu-kanal{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:6px 5px 5px;border-radius:11px}
+.pu-kanal .pu-tahy{grid-area:1/1}.pu-kanal .pu-mute{grid-area:1/2;width:44px;align-self:end}.pu-kanal .pu-stitek{grid-area:2/1/3/3;font-size:13px;line-height:1.35;padding:1px 0}
+.pu-kanal[data-kanal=hlavni] .pu-tahy{grid-area:1/1/2/3}
+.pu-tahy{gap:4px}.pu-tah{width:44px;min-height:112px}.pu-vu{width:10px;padding:2px;gap:1px}
+.pult-svetla .pu-tah{width:44px;min-height:70px}.pu-trojice{padding:6px 5px 2px}.pu-popis{font-size:12px}
+.pu-ovladani{grid-template-columns:auto minmax(0,1fr) 104px;grid-template-rows:minmax(0,1fr);gap:8px}
+.pu-trojice,.pu-akce,.pu-xy{grid-column:auto;grid-row:auto}
+.pu-sklo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto;gap:6px 8px;padding:6px;border-radius:12px}
+.pu-barvy{grid-area:1/1;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;background:none}.pu-pohyby{grid-area:2/1;gap:5px;padding:0;margin:0;background:none}
+.pu-pohyb svg{height:18px}.pu-pohyb>span{font-size:12px;gap:0}.pu-sklo .pu-xy{grid-area:1/2/3/3}
+.pu-akce{grid-template:repeat(3,44px)/1fr;gap:5px;align-content:center}.pu-prepinac{min-height:44px}.pu-prepinac>span{font-size:14px;gap:6px}
+.pu-oslnit>span{flex-direction:row;font-size:15px;gap:6px}.pu-oslnit svg{width:36px;height:18px}
+.pu-celo{height:30px;margin:0 -16px}.pu-vystup{--zdirka:26px}.pu-vystup>span{font-size:13px;right:30px}
+}
+@media(max-height:480px) and (min-width:560px) and (max-width:760px){
+.pult-svetla{grid-template-columns:84px minmax(0,1fr)}.pult-svetla h2{font-size:19px}.pult .pu-hraj{line-height:1.05}
+.pu-kanal:not([data-kanal=hlavni]) .pu-vu{margin-bottom:50px} /* room for the mute key */
+.pu-sklo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.pu-pohyb>span{font-size:0} /* the pictures say it, the names stay for screen readers */
 }
 @media(prefers-reduced-motion:reduce){.pu-stop,.pult *,.pult *::before,.pult *::after{transition:none!important}.pu-ik-nacita{animation:none!important}}

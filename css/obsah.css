@@ -2,7 +2,7 @@
    Proportions follow navrhy/kabel.html. The cable runs in free lanes beside #akce and #tym. */
 main{--pas:9vw;--pas-l:var(--pas);--pas-r:var(--pas);--bez-akce:cubic-bezier(.2,.8,.2,1)}
 /* phones: one wider lane on the side where the cable runs, right in the portfolio, left from there on */
-@media(max-width:760px){main{--pas:14px;--lano:clamp(34px,9.5vw,64px)}.akce{--pas-r:var(--lano)}.tym,.sluzba{--pas-l:var(--lano)}}
+@media(max-width:760px){main{--pas:14px;--lano:clamp(42px,11.6vw,70px)}.akce{--pas-r:var(--lano)}.tym,.sluzba{--pas-l:var(--lano)}}
 main>section{position:relative;padding-inline:6vw}
 main>section h2{font-size:clamp(38px,5vw,80px)}
 
@@ -15,10 +15,17 @@ main>section h2{font-size:clamp(38px,5vw,80px)}
 .uvod .tlacitko:hover{background:#000}
 
 /* ---- services (room for the cable and the station drawn next to the text) ---- */
-.sluzba{min-height:108svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8vw}
+.sluzba{min-height:82svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8vw}
 .sluzba p{margin-top:20px;font-size:20px;max-width:40ch;text-wrap:pretty}
 .sluzba.obracene .stanice{order:2}
 .stanice{position:relative;width:100%;margin:auto}
+.stanice.ovladaci{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stanice-tl{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:216px;margin-top:26px;padding:0 22px;border:3px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:18px;cursor:pointer;transition:background .25s,color .25s}
+.stanice-tl[hidden]{display:none}
+@media(hover:hover){.stanice-tl:hover{background:var(--ink);color:#fff}}
+/* the picture on the camera display, exactly over the display drawn by kabel.js (units of 544 across the camera) */
+.kamera-obraz{position:absolute;z-index:2;left:calc(100%*48/544);top:calc(100%*150/357.6);width:calc(100%*168/544);height:calc(100%*162/357.6);border-radius:7.5%;pointer-events:none;opacity:0;transition:opacity .2s}
+.stoji>.kamera-obraz{opacity:1;transition:opacity .6s 1.5s}
 .stanice[data-stanice=mikrofon]{max-width:290px;aspect-ratio:290/360}
 .stanice[data-stanice=kamera]{max-width:540px;aspect-ratio:540/355}
 
@@ -36,16 +43,18 @@ main>section h2{font-size:clamp(38px,5vw,80px)}
 
 /* Justified rows from the photo aspect ratio (--pomer): every row has one height, nothing is cropped. */
 .galerie{--v:34vw;--g:clamp(8px,1vw,14px);list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--g);align-items:flex-start}
-.galerie::after{content:"";order:99;flex:1.5 1 0;height:0;margin-top:calc(var(--g) * -1)}
+/* Only when the last row has too few photos to fill the width (classes from tools/akce.py) an empty item takes the rest. */
+.galerie::after{order:99;flex:1.5 1 0;height:0;margin-top:calc(var(--g) * -1)}
+@media(min-width:761px){.galerie.zbytek::after{content:""}}
+@media(max-width:760px){.galerie.zbytek-m::after{content:""}}
 .foto{flex:var(--pomer) 1 calc(var(--pomer) * var(--v))}
 .foto.siroka{flex:1 1 100%}
-.foto a{display:block;border-radius:18px;overflow:hidden;background:#0000000f;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.foto a{position:relative;display:block;border-radius:18px;overflow:hidden;background:#0000000f;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
 .foto img{display:block;width:100%;height:auto;border-radius:18px;transition:transform .7s var(--bez-akce)}
 .foto.siroka img{max-height:min(86svh,820px);object-fit:cover;object-position:50% 62%}
 @media(hover:hover){.foto a:hover img{transform:scale(1.025)}}
 @media(max-width:760px){
   .galerie{--v:46vw}
-  .galerie::after{flex-grow:1}
   .udalost-nadpis{margin-bottom:6px}
   .udalost-hlava{grid-template-columns:minmax(0,1fr)}
   .foto a,.foto img{border-radius:14px}
@@ -67,11 +76,12 @@ main>section h2{font-size:clamp(38px,5vw,80px)}
 }
 
 /* ---- contact ---- */
-.kontakt{min-height:92svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;z-index:2}
+.kontakt{--fokus:var(--zluta);min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;padding-bottom:17svh;background:var(--noc);color:#fff;overflow:clip}
+.kontakt>:is(h2,p){position:relative;z-index:2}
 .kontakt h2{margin-bottom:22px}
 .zdirka-tlacitko{margin-bottom:18px}
 .kontakt h2{font-size:clamp(40px,6vw,96px)}
-.zdirka-tlacitko{position:relative;z-index:2;display:flex;align-items:center;gap:var(--mezera);--vlevo:30px;--mezera:22px;background:var(--ink);color:#fff;border-radius:26px;padding:26px 44px 26px var(--vlevo);text-decoration:none;font-weight:900;font-size:clamp(26px,4vw,54px);line-height:1;transition:transform .5s var(--pruzne)}
+.zdirka-tlacitko{position:relative;z-index:2;display:flex;align-items:center;gap:var(--mezera);--vlevo:30px;--mezera:22px;background:#1f1d1b;color:#fff;border-radius:26px;box-shadow:0 0 0 5px var(--zluta);padding:26px 44px 26px var(--vlevo);text-decoration:none;font-weight:900;font-size:clamp(26px,4vw,54px);line-height:1;transition:transform .5s var(--pruzne)}
 /* Plugged in: light pours out of the socket and turns the button over, number included, so it stays readable all the way. */
 .zdirka-tlacitko::after{content:attr(data-cislo);content:attr(data-cislo)/"";position:absolute;inset:0;display:flex;align-items:center;padding-left:calc(var(--vlevo) + var(--zdirka,46px) + var(--mezera));border-radius:inherit;background:#fff;color:var(--ink);clip-path:circle(0 at calc(var(--vlevo) + var(--zdirka,46px)/2) 50%);transition:clip-path .55s cubic-bezier(.3,.1,.3,1)}
 .zdirka-tlacitko .zdirka{z-index:1}
@@ -81,10 +91,24 @@ main>section h2{font-size:clamp(38px,5vw,80px)}
 .zdirka-tlacitko:focus-visible{outline-offset:6px}
 .kontakt-radek{font-size:clamp(18px,1.5vw,22px)}
 .kontakt-radek a{display:inline-block;padding:10px 2px;font-weight:600;text-underline-offset:4px}
+@media(max-width:400px){.uvod h1{font-size:clamp(34px,10vw,40px)}main .uvod-text p{max-width:calc(100% - 22px)}}
 @media(max-width:760px){.zdirka-tlacitko{--vlevo:20px;--mezera:14px;padding:20px 26px 20px var(--vlevo)}}
 
+/* Floor lights: they lie flat until the cable is plugged into the phone button, js/stanice.js turns them. */
+.finale{position:absolute;inset:0;z-index:0;overflow:clip;border-bottom:8px solid #fff;pointer-events:none}
+.fin-svetlo{--v:clamp(46px,4.6vw,78px);position:absolute;bottom:0;width:0;height:0}
+.fin-svetlo svg{position:absolute;left:calc(var(--v)/-2);bottom:-8px;width:var(--v);height:var(--v);max-width:none;overflow:visible;fill:#1f1d1b;stroke:#e9e5dc;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.fin-svetlo svg path{fill:none}
+.fin-svetlo g{transform-box:view-box;transform-origin:30px 34px}
+.fin-svetlo .fin-cocka{stroke:var(--c);opacity:.25;transition:opacity .4s}
+.fin-kuzel{--d:max(110svh,70vw);position:absolute;left:calc(var(--d)*-.17);bottom:calc(var(--v)*.42);width:calc(var(--d)*.34);height:var(--d);transform-origin:50% 100%;will-change:transform;mix-blend-mode:screen;opacity:0;transition:opacity .35s;
+  background:linear-gradient(to top,var(--c),color-mix(in srgb,var(--c) 46%,transparent) 38%,transparent 96%);clip-path:polygon(47% 100%,53% 100%,100% 0,0 0)}
+.sviti .fin-kuzel{opacity:.68;transition:opacity .9s calc(var(--i)*.14s)}
+.sviti .fin-cocka{opacity:1!important}
+@media(max-width:760px){.fin-svetlo:nth-child(even){display:none}.fin-svetlo:nth-child(odd){margin-left:8.3vw}}
+
 /* ---- footer ---- */
-.paticka{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:28px 6vw 36px;font-size:16px}
+.paticka{--fokus:var(--zluta);background:var(--noc);color:#fff;position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:28px 6vw 36px;font-size:16px}
 .paticka a{display:inline-block;padding:10px 2px;font-weight:600;text-underline-offset:3px}
 
 /* ---- phones: sections are stacked, stations above the text ---- */
@@ -93,25 +117,28 @@ main>section h2{font-size:clamp(38px,5vw,80px)}
   .uvod,.sluzba{grid-template-columns:minmax(0,1fr);align-content:center}
   .uvod{padding-top:70px;gap:9vh}
   .uvod-logo>svg{width:min(82%,46svh)}
-  main>.sluzba{min-height:92svh;gap:7vh;padding-left:calc(var(--pas-l) + 6px)}
+  .uvod-text p{max-width:min(34ch,100% - 12px)}
+  main>.sluzba{min-height:80svh;gap:7vh;padding-left:calc(var(--pas-l) + 6px)}
   main>.sluzba.obracene{gap:calc(5vh + 9vw)} /* the cable gets from the camera to the lane above the heading */
   .sluzba.obracene .stanice{order:0}
   .stanice[data-stanice=mikrofon]{max-width:170px}
   .stanice[data-stanice=kamera]{max-width:80%}
 }
 
-@media(min-width:761px) and (orientation:portrait){.sluzba{min-height:74svh}.kontakt{min-height:78svh}}
+@media(min-width:761px) and (orientation:portrait){.sluzba{min-height:74svh}}
 
 /* ---- no script: nothing would be drawn, so leave out the empty places ---- */
 html:not(.js) :is(#stage,.stanice){display:none}
 html:not(.js) main>.sluzba{display:block;min-height:0;padding-block:7vh}
 
-/* ---- reveal on scroll (js adds .vidno; without script everything is just visible) ---- */
-.js .odkryt{opacity:0;transform:translateY(26px);transition:opacity .7s var(--bez-akce),transform .8s var(--bez-akce);transition-delay:calc(min(var(--i,0),4) * 70ms)}
-.js .odkryt.vidno{opacity:1;transform:none}
+/* ---- photos lighting up on scroll (js adds .vidno; without script everything is just visible) ---- */
+/* Photos are switched on like a lamp when the plug passes them; the picture itself is never see-through. */
+.js .foto a::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .55s ease-out}
+.js .odkryt:not(.vidno) a::after{opacity:.84}
+.js .odkryt a:focus-visible::after{opacity:0}
 
 /* ---- lightbox (native <dialog>, built by js/obsah.js) ---- */
-.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--noc);color:#fff;overflow:hidden;opacity:0;touch-action:none;overscroll-behavior:contain}
+.lb{--fokus:var(--zluta);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--noc);color:#fff;overflow:hidden;opacity:0;touch-action:none;overscroll-behavior:contain}
 .lb[open]{display:block}
 .lb.otevreno{opacity:1}
 .lb.animuje{transition:opacity .32s ease}
@@ -128,7 +155,6 @@ html:not(.js) main>.sluzba{display:block;min-height:0;padding-block:7vh}
 .lb-tl:hover{transform:scale(1.08);background:#fff}
 .lb-tl:active{transform:scale(.95)}
 .lb-tl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.lb-tl:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .lb-dal,.lb-zpet{position:absolute;top:50%;margin-top:-26px}
 .lb-zpet{left:max(10px,1.6vw)}.lb-dal{right:max(10px,1.6vw)}
 .lb-tl[hidden]{display:none}
@@ -140,7 +166,8 @@ html:not(.js) main>.sluzba{display:block;min-height:0;padding-block:7vh}
   .lb-popisek{padding-right:140px}
 }
 @media(prefers-reduced-motion:reduce){
-  .js .odkryt{opacity:1;transform:none;transition:none}
+  .js .odkryt a::after{display:none}
+  .stoji>.kamera-obraz,.kamera-obraz,.fin-kuzel,.fin-cocka{transition:none}
   .foto img,.lb.animuje,.zdirka-tlacitko,.zdirka-tlacitko::after{transition:none}
   .foto a:hover img{transform:none}
 }

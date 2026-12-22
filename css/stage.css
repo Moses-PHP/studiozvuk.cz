@@ -16,4 +16,6 @@ main>.stage{padding-inline:0} /* stage and desks bring their own margins */
 .podium.proud .stagebox-led::after{opacity:1}
 .podium.proud .stagebox-vyzva,.podium.mimo .stagebox-vyzva{animation:none}
 @media(max-width:760px){.stage{--podium:max(220px,38svh)}}
+/* phone on its side: a lower stage, so a whole desk fits underneath (pulty.css) */
+@media(max-height:480px) and (min-width:560px){.stage{--podium:max(130px,40svh)}}
 @media(prefers-reduced-motion:reduce){.stagebox-vyzva{animation:none}}

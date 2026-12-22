@@ -139,10 +139,10 @@ export function init({ klid }) {
     g.innerHTML = `<clipPath id="${id}"><rect x="-40" y="-40" width="400" height="80" rx="9"/></clipPath>
       <g clip-path="url(#${id})"><path d="M54 -9.500H98C101 -9.500 101 -5.500 104 -5.500C107 -5.500 107 -8 110 -7L117 -1.500Q118.500 0 117 1.500L110 7C107 8 107 5.500 104 5.500C101 5.500 101 9.500 98 9.500H54Z" fill="${BILA}" stroke="${INK}" stroke-width="6"/>
       <path d="M77 -9V9M90 -9V9" stroke="${INK}" stroke-width="5.500" stroke-linecap="butt"/></g>
-      <rect x="-15" y="-21.500" width="26" height="43" rx="8" fill="${svetly ? ZLUTA : INK}"/>
+      <rect class="krk" x="-15" y="-21.500" width="26" height="43" rx="8" fill="${svetly ? ZLUTA : INK}"/>
       <rect x="0" y="-26" width="${CELO}" height="52" rx="10" fill="${BILA}" stroke="${INK}" stroke-width="7"/>
       <path d="M14 -11V11M28 -11V11" stroke="${INK}" stroke-width="6"/>`;
-    return { g, rez: g.querySelector('rect'), sirka: 400 };
+    return { g, rez: g.querySelector('rect'), krk: g.querySelector('.krk'), sirka: 400 };
   };
   // The socket hides the metal behind the centre of its hole.
   const rezKonektor = (k, w) => { w = z1(w); if (w !== k.sirka) { k.sirka = w; k.rez.setAttribute('width', w + 40); } };
@@ -150,7 +150,7 @@ export function init({ klid }) {
   const defs = el('defs', {}, kabel), pod = el('g', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, kabel);
   const okno = (id) => { const c = el('clipPath', { id }, defs); return el('rect', { x: -50, y: 0, width: 10, height: 10 }, c); };
   const strih1 = okno('kabel-strih1'), strih2 = okno('kabel-strih2');
-  const prechod = el('linearGradient', { id: 'kabel-barva', gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+  const [prechod, opak] = ['kabel-barva', 'kabel-opak'].map(id => el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: 1 }, defs));
   const mk = trida => el('svg', { class: trida, 'aria-hidden': 'true' });
   const svgOcas = mk('kabel-ocas'), svgVyvod = mk('kabel-vyvod'), svgVrch = mk('kabel-vrch');
   kabel.after(svgVrch);
@@ -266,7 +266,7 @@ export function init({ klid }) {
     if (pas > c.y) c.rovne(xc, pas);
     if (!zs || !pd) { c.rovne(xc, dole - W); c.L0 = c.L; return c; }
     const strana = zs.x > pd.x + pd.w / 2 ? 1 : -1, misto = strana > 0 ? pd.x + pd.w - zs.x : zs.x - pd.x;
-    const potreba = (CELO + DRIK) * U + zs.rz + 1.9 * W, xe = zs.x + strana * Math.min(Math.max(misto - .62 * W, 0), potreba);
+    const potreba = (CELO + DRIK) * U + zs.rz + 1.9 * W, xe = zs.x + strana * Math.min(Math.max(misto - .82 * W - 6, 0), potreba);
     c.esko(xe, dole - W / 2 - 5, W);                // the whole thickness stays above the edge of the stage
     c.rovne(xe, dole + 2);
     return zastrc(c, zs, strana, Math.abs(xe - zs.x) + .55 * W, zs.rz, 3.4 * W);
@@ -403,6 +403,7 @@ export function init({ klid }) {
     const spodni = [], vrchni = []; stanice = []; let n = 0;
     const t = W * .6;
     for (const { druh, at, r } of kot) {
+      const prvek = druh === 'mik2' ? $('[data-stanice="mikrofon"]') : druh === 'kam2' ? $('[data-stanice="kamera"]') : null;
       const u = r.w, X = v => z1(r.x + v * u), Y = v => z1(r.y + v * u), K = v => v * r.w / 544, x = v => z1(r.x + K(v)), y = v => z1(r.y + K(v));
       const g = (s, kam) => kam.push(`<g data-i="${n}">${s}</g>`);
       if (druh === 'mik') {
@@ -411,7 +412,7 @@ export function init({ klid }) {
         stanice.push({ at, r, hladina: { x0: r.x + l * u - 4, x1: r.x + (l + cw) * u + 4, dno: r.y + .9 * u, v: .96 * u }, y0: r.y - .3 * u, y1: r.y + 1.5 * u });
       } else if (druh === 'mik2') {
         g(`<path class="kab-vetev" pathLength="1" d="M${X(.5)} ${Y(1.12)}V${Y(1.36)}" stroke="${INK}" stroke-width="${W}"/>`, spodni);
-        stanice.push({ at });
+        stanice.push({ at, prvek });
       } else if (druh === 'kam') {
         // the lens slides behind the frame of the body, never into the still empty body
         spodni.push(`<clipPath id="kab-obj"><rect x="${x(346)}" y="${y(60)}" width="${z1(K(260))}" height="${z1(K(300))}"/></clipPath><g data-i="${n}" clip-path="url(#kab-obj)"><g class="kab-skok kab-d1"><g class="objektiv"><path d="M${x(330)} ${y(168)}L${x(445)} ${y(133)}H${x(536)}V${y(288)}H${x(445)}L${x(330)} ${y(253)}Z" fill="${BILA}" stroke="${INK}" stroke-width="${t}"/></g></g></g>`);
@@ -421,10 +422,10 @@ export function init({ klid }) {
         const vl = [-9, 20, -34, 47, -52, 60, -40, 24, -16, 0], L = 20 * vl.length;
         let d = `M0 0`, px = 0; for (let k = 0; k < 3; k++) for (const v of vl) { px += 10; d += `L${z1(K(px))} ${z1(K(v * .82))}`; px += 10; d += `L${z1(K(px))} 0`; }
         spodni.push(`<g data-i="${n}"><rect class="kab-dil" x="${x(0)}" y="${y(104)}" width="${z1(K(346))}" height="${z1(K(253))}" fill="${BILA}"/></g>`);
-        g(`<g class="kab-skok kab-d2" style="transform-box:view-box;transform-origin:${x(125)}px ${y(230)}px"><clipPath id="kab-disp"><rect x="${x(56)}" y="${y(162)}" width="${z1(K(139))}" height="${z1(K(136))}" rx="${z1(K(12))}"/></clipPath>
-          <g clip-path="url(#kab-disp)"><rect x="${x(56)}" y="${y(162)}" width="${z1(K(139))}" height="${z1(K(136))}" fill="${INK}"/><path class="stopa" d="${d}" stroke="${ZLUTA}" stroke-width="${z1(Math.max(2, K(7)))}"/></g></g>
+        g(`<g class="kab-skok kab-d2" style="transform-box:view-box;transform-origin:${x(132)}px ${y(231)}px"><clipPath id="kab-disp"><rect x="${x(48)}" y="${y(150)}" width="${z1(K(168))}" height="${z1(K(162))}" rx="${z1(K(12))}"/></clipPath>
+          <g clip-path="url(#kab-disp)"><rect x="${x(48)}" y="${y(150)}" width="${z1(K(168))}" height="${z1(K(162))}" fill="${INK}"/><path class="stopa" d="${d}" stroke="${ZLUTA}" stroke-width="${z1(Math.max(2, K(7)))}"/></g></g>
           <g class="kab-skok kab-d3"><circle cx="${x(262)}" cy="${y(190)}" r="${z1(K(27))}" stroke="${INK}" stroke-width="${z1(K(7))}"/><circle class="nahrava" cx="${x(262)}" cy="${y(190)}" r="${z1(K(16))}" fill="#f21d1d"/></g>`, vrchni);
-        stanice.push({ at, r, y0: r.y, y1: r.y + K(420), stopa: { x: r.x + K(56), y: r.y + K(230), L: K(L) } });
+        stanice.push({ at, r, prvek, y0: r.y, y1: r.y + K(420), stopa: { x: r.x + K(48), y: r.y + K(231), L: K(L) } });
       }
       n++;
     }
@@ -444,7 +445,7 @@ export function init({ klid }) {
   };
 
   // ------------------------------------------------------------------ build
-  let otisk = '';
+  let otisk = '', tmaOd = 1e9;                       // where the dark end of the page begins
   function sestav() {
     const g = zmer(), c = cestaA(g), d = cestaB(g);
     const klic = JSON.stringify([sirka, Math.round(g.vyska), W, c && [c.L, c.S?.x, c.S?.y], d && [d.L, d.S?.x, d.S?.y, d.px[0], d.py[0], d.kotvy.map(k => k.r)], g.pd, g.st], (_, v) => typeof v === 'number' ? Math.round(v) : v);
@@ -487,14 +488,17 @@ export function init({ klid }) {
     }
     // the cable turns yellow where a section is dark
     const tmave = [...hlavni.querySelectorAll(':scope>section')].filter(e => e.id !== 'stage' && jeTmave(e)).map(rect).sort((p, q) => p.y - q.y);
-    prechod.innerHTML = ''; prechod.setAttribute('y2', vyska);
-    if (tmave.length) {
-      const st = (y, b) => el('stop', { offset: clamp(y / vyska, 0, 1), 'stop-color': b, style: `stop-color:${b}` }, prechod);
-      st(0, INK); for (const r of tmave) { st(r.y, INK); st(r.y, ZLUTA); st(r.y + r.h, ZLUTA); st(r.y + r.h, INK); }
+    for (const [p, svetla, tma] of [[prechod, INK, ZLUTA], [opak, ZLUTA, INK]]) {   // the cable, and the signal inside it
+      p.innerHTML = ''; p.setAttribute('y2', vyska);
+      if (!tmave.length) continue;
+      const st = (y, b) => el('stop', { offset: clamp(y / vyska, 0, 1), style: `stop-color:${b}` }, p);
+      st(0, svetla); for (const r of tmave) { st(r.y, svetla); st(r.y, tma); st(r.y + r.h, tma); st(r.y + r.h, svetla); }
     }
+    tmaOd = tmave.length ? tmave.at(-1).y : 1e9;
     vDoc1.telo.setAttribute('stroke', INK); vVyvod.telo.setAttribute('stroke', INK);
     vDoc2.telo.setAttribute('stroke', tmave.length ? 'url(#kabel-barva)' : INK);
     for (const v of [vDoc1, vVyvod, vDoc2]) v.jadro.setAttribute('stroke', ZLUTA);
+    if (tmave.length) vDoc2.jadro.setAttribute('stroke', 'url(#kabel-opak)');
     for (const v of [vDoc1, vOcas, vVyvod, vDoc2]) { v.telo.setAttribute('stroke-width', z1(W)); v.jadro.setAttribute('stroke-width', z1(Math.max(3, W * .2))); v.vydut.setAttribute('fill', v.telo.getAttribute('stroke')); v.vidi = null; }
     if (d?.S) {                                     // the last plug goes above the button
       const { x, y } = d.S, p = 7 * W;
@@ -532,12 +536,13 @@ export function init({ klid }) {
     s.zdirka?.classList.add('zapojena');
     if (!tise && s.zdirka) { s.zdirka.classList.remove('zdirka-raz'); void s.zdirka.offsetWidth; s.zdirka.classList.add('zdirka-raz'); }
     if (s === A) { if (!show.zapojeno) { show.zapojeno = true; show.emit('zapojeno'); } }
-    else s.zdirka?.closest('.zdirka-tlacitko')?.classList.add('zapojeno');
+    else { s.zdirka?.closest('.zdirka-tlacitko')?.classList.add('zapojeno'); show.emit('kontakt', true); }
   }
   function odpojen(s) {
     s.stav = 'volny'; s.faze = 0; s.cur.v = -90;
     s.zdirka?.classList.remove('zapojena', 'zdirka-raz');
     s.zdirka?.closest('.zdirka-tlacitko')?.classList.remove('zapojeno');
+    if (s === B) show.emit('kontakt', false);
   }
 
   // ------------------------------------------------------------------ one frame
@@ -575,7 +580,11 @@ export function init({ klid }) {
     const fi = clamp(c.x / s.h, 0, s.n), i = Math.floor(fi), w = 1 - s.blend;
     const tl = pohyb.bokTuhost, vyhoz = clamp(-s.kr[i] * c.v * Math.abs(c.v) * .012 * pohyb.zatacka, -pohyb.bokMax * tl * tl, pohyb.bokMax * tl * tl);
     pruzina(s.bok, clamp(vyhoz / (tl * tl) * 3, -pohyb.bokMax, pohyb.bokMax) * w, tl, pohyb.bokUtlum, dt);
-    const j = clamp(Math.round((c.x + 20 * U) / s.h), 0, s.n), tah = s.a[j];
+    // both ends of the rigid plug follow the route, so in a bend the tip never leaves the lane of the cable
+    const i1 = Math.min(s.n, i + 1), r = fi - i, k = clamp((c.x + (CELO + DRIK) * U) / s.h, 0, s.n), k0 = Math.floor(k), k1 = Math.min(s.n, k0 + 1), q = k - k0;
+    const tx = s.x[k0] + (s.x[k1] - s.x[k0]) * q - s.x[i] - (s.x[i1] - s.x[i]) * r, ty = s.y[k0] + (s.y[k1] - s.y[k0]) * q - s.y[i] - (s.y[i1] - s.y[i]) * r;
+    let tah = s.a[i];
+    if (Math.hypot(tx, ty) > 20) { const u = Math.atan2(ty, tx); tah = u + Math.round((s.a[Math.round((i + k0) / 2)] - u) / (2 * PI)) * 2 * PI; }
     const kyv = pohyb.prevaha * Math.cos(tah) * w + clamp(s.bok.v * .0016, -.35, .35) * w;
     pruzina(s.uhel, tah + kyv, pohyb.natoceni * (1 + s.blend), pohyb.natoceniUtlum + s.blend * .4, dt);
   }
@@ -613,8 +622,13 @@ export function init({ klid }) {
       d += (prvni ? 'M' : 'L') + z1(s.x[i] + s.nx[i] * o) + ' ' + z1(s.y[i] + s.ny[i] * o);
       prvni = false;
     }
-    bod(s, s.cur.x, P); s.px = P.x; s.py = P.y;
+    bod(s, s.cur.x, P);
     const cs = Math.cos(s.uhel.x), sn = Math.sin(s.uhel.x);
+    if (konec) {                                    // a swinging plug leans on the edge of the screen, it never leaves it
+      const tx = 118 * U * cs, bx = CELO * U * cs, bok = 29.5 * U * Math.abs(sn), hrot = 8 * U * Math.abs(sn);
+      const l = Math.min(-bok, bx - bok, tx - hrot), r = Math.max(bok, bx + bok, tx + hrot);
+      P.x = clamp(P.x, 2 - l, Math.max(2 - l, sirka - 2 - r));
+    }
     if (konec) {                                    // the end of the cable follows the plug, not the other way round
       bod(s, lj, Q);
       const u = s.a[Q.i], r = J * .36;
@@ -629,6 +643,7 @@ export function init({ klid }) {
       e.g.style.display = konec ? '' : 'none';
       if (konec) { e.g.setAttribute('transform', tr); rezKonektor(e, clamp(rez, CELO, 360)); }
     });
+    if (s === B && konec && s.natme !== (P.y > tmaOd)) { s.natme = P.y > tmaOd; s.konektory[1].krk.style.fill = s.natme ? ZLUTA : ''; }
     if (s === B && S) {                             // hand the plug over to the top layer in front of the button
       const nahoru = s.cur.x > s.L - 3 * W, e = s.konektory[1].g, cilG = nahoru ? svgVrch : konceB;
       if (e.parentNode !== cilG) cilG.append(e);
@@ -676,16 +691,16 @@ export function init({ klid }) {
   function zivStanice(t, dt) {
     stanice.forEach(s => {
       const je = B.on && B.cur.x >= s.at;
-      if (je !== s.je) { s.je = je; for (const g of s.g) g.classList.toggle('je', je); }
+      if (je !== s.je) { s.je = je; s.prvek?.classList.toggle('stoji', je); for (const g of s.g) g.classList.toggle('je', je); }
       if (!je || !s.r || s.y1 < sy - 40 || s.y0 > sy + vh + 40) return;
       if (s.eHladina) {
-        const cilH = show.hraje ? .16 + .84 * clamp(show.uroven.zpev * 1.1, 0, 1) : .5 + .2 * Math.sin(t * 1.7) + .13 * Math.sin(t * 4.1 + 1) + .07 * Math.sin(t * 9.3);
+        const cilH = show.hraje ? .16 + .84 * clamp(show.uroven.zpev * 1.1 || 0, 0, 1) : .5 + .2 * Math.sin(t * 1.7) + .13 * Math.sin(t * 4.1 + 1) + .07 * Math.sin(t * 9.3);
         s.uroven = (s.uroven ?? .2) + (cilH - (s.uroven ?? .2)) * (1 - Math.exp(-dt * (cilH > (s.uroven ?? 0) ? 16 : 5)));
         hladina(s, s.uroven, t);
       }
       if (s.eStopa) {
         // the recorded waveform follows the band when it plays
-        const o = (t * s.stopa.L * .55) % s.stopa.L, cilZ = show.hraje ? .18 + 1.05 * show.uroven.hlavni : .72 + .28 * Math.sin(t * 2.2) * Math.sin(t * .9);
+        const o = (t * s.stopa.L * .55) % s.stopa.L, cilZ = show.hraje ? .18 + 1.05 * (show.uroven.hlavni || 0) : .72 + .28 * Math.sin(t * 2.2) * Math.sin(t * .9);
         const z = s.zdvih = (s.zdvih ?? cilZ) + (cilZ - (s.zdvih ?? cilZ)) * (1 - Math.exp(-dt * 14));
         s.eStopa.setAttribute('transform', `translate(${z1(s.stopa.x - o)} ${z1(s.stopa.y)}) scale(1 ${z.toFixed(3)})`);
       }
@@ -739,7 +754,7 @@ export function init({ klid }) {
 
     // signal on the beat
     const hraje = show.hraje || zkouska;
-    signal += ((hraje && A.stav === 'zapojeny' && !klidny ? (zkouska ? 1 : hladce((show.uroven.hlavni ?? 0) * 4 + show.puls * .3)) : 0) - signal) * (1 - Math.exp(-dt * 5));
+    signal += ((hraje && A.stav === 'zapojeny' && !klidny ? (zkouska ? 1 : hladce((show.uroven.hlavni || 0) * 4 + show.puls * .3)) : 0) - signal) * (1 - Math.exp(-dt * 5));
     if (signal > .01 || A.sviti || B.sviti) {
       let doba = show.hraje ? show.doba : cas * show.bpm / 60;
       if (show.bpm > 170) doba /= 2;                // never more than three marks a second

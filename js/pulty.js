@@ -2,7 +2,7 @@
 // Every value has a target (what the user asked for) and a position (where the weighted cap or dot really is);
 // the shared state always gets the position, so sound, light and the visible cap agree.
 import { show } from './show.js';
-import { skladba } from './zvuk.js';
+import { skladba, priprav } from './zvuk.js';
 
 const svetla = show.svetla;
 const KANALY = [['bici', 'Bicí', 'bicí'], ['basa', 'Basa', 'basu'], ['kytara', 'Kytara', 'kytaru'], ['zpev', 'Zpěv', 'zpěv'], ['hlavni', 'Hlavní']];
@@ -10,7 +10,7 @@ const TAHACE = [['intenzita', 'Intenzita'], ['kour', 'Kouř'], ['rychlost', 'Ryc
 const NAZVY = { fial: 'fialová', teal: 'tyrkysová', orange: 'oranžová', bici: 'korálová', zluta: 'žlutá', basa: 'modrá', svetla: 'levandulová', kytara: 'zelená' };
 const BARVY = [['fial', 'teal', 'orange'], ['orange', 'bici', 'zluta'], ['teal', 'basa'], ['fial', 'bici'], ['kytara', 'teal', 'zluta'], ['svetla', 'basa', 'fial']];
 const POHYBY = [['stoji', 'Stojí', 3], ['houpani', 'Houpání', 3], ['kriz', 'Kříž', 2], ['vlna', 'Vlna', 4]];
-const DILKU = 14, HLAV = 5;
+const DILKU = 14, HLAV = 5, DVOJKLIK = 10;           // px, two quick presses further apart are two moves, not a double click
 
 const omez = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const blizko = (dt, k) => 1 - Math.exp(-dt * k);
@@ -48,7 +48,7 @@ export function init({ klid }) {
 }
 
 // ---------- faders ----------
-// One controller per desk: pointer, wheel, keyboard, weight and the motorised greeting.
+// One controller per desk: pointer, keyboard, weight and the motorised greeting.
 function tahace(pult, klid, hodnoty, poZmene) {
   const vse = [...pult.querySelectorAll('.pu-tah')].map(el => {
     const klic = el.dataset.tah, input = el.querySelector('input'), vychozi = hodnoty[klic];
@@ -63,13 +63,13 @@ function tahace(pult, klid, hodnoty, poZmene) {
     input.setAttribute('aria-valuetext', `${Math.round(vychozi * 100)} %`);
     input.addEventListener('input', () => nastav(input.value / 100, .07));
 
-    let y0, p0, draha, yPred, tPred, rychlost, tuk = 0, hnul;
+    let y0, p0, draha, yPred, tPred, rychlost, tuk = 0, yTuk = 0, hnul;
     el.addEventListener('pointerdown', e => {
       if (e.button || f.drzi) return;
       e.preventDefault();                       // keep the page from selecting text, focus is moved by hand
       input.focus({ preventScroll: true });
-      if (e.timeStamp - tuk < 340) { tuk = 0; nastav(f.vychozi, .16); return; }
-      tuk = e.timeStamp;
+      if (e.timeStamp - tuk < 340 && Math.abs(e.clientY - yTuk) < DVOJKLIK) { tuk = 0; nastav(f.vychozi, .16); return; }
+      tuk = e.timeStamp; yTuk = e.clientY;
       const r = el.getBoundingClientRect(), cap = f.jezdec.firstElementChild.offsetHeight;
       draha = r.height - cap;
       const pod = omez(1 - (e.clientY - r.top - cap / 2) / draha);
@@ -95,11 +95,6 @@ function tahace(pult, klid, hodnoty, poZmene) {
       if (hnul && !klid.matches && e.type === 'pointerup' && e.timeStamp - tPred < 60 && Math.abs(rychlost) > .5) nastav(f.cil + omez(rychlost * .04, -.12, .12), .09);
     };
     for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(u, pust);
-    el.addEventListener('wheel', e => {
-      if (document.activeElement !== input || e.ctrlKey) return;
-      e.preventDefault();
-      nastav(f.cil - e.deltaY * (e.deltaMode ? 30 : 1) / 1600, .08);
-    }, { passive: false });
     return f;
   });
 
@@ -147,7 +142,7 @@ function zvukovyPult(pult, klid) {
     <div class="pu-stitek" aria-hidden="true">${nazev}</div></div>`).join('')}</div>`;
 
   const tahy = tahace(pult, klid, show.fader, k => show.emit('zmena', { klic: 'fader.' + k }));
-  const stav = zapinani(pult, klid, t => tahy.uvitej(t));
+  const stav = zapinani(pult, klid, t => { tahy.uvitej(t); setTimeout(priprav, 900); });   // after the greeting, not during it
 
   for (const b of pult.querySelectorAll('.pu-mute')) {
     const k = b.closest('.pu-kanal').dataset.kanal;
@@ -181,7 +176,14 @@ function zvukovyPult(pult, klid) {
   stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7H17V17H7Z"/></svg>';
   document.body.append(stop);
   let pryc = false;
-  const ukazStop = () => { const je = show.hraje && pryc; stop.classList.toggle('je', je); stop.inert = !je; };
+  const ukazStop = () => {
+    const je = show.hraje && pryc;
+    if (!je && document.activeElement === stop) {      // do not drop the keyboard user, go on from the heading in view
+      const nadpisy = [...document.querySelectorAll('main h2')], cil = nadpisy.findLast(h => h.getBoundingClientRect().top < innerHeight * .7) ?? nadpisy[0];
+      if (cil) { cil.tabIndex = -1; cil.focus({ preventScroll: true }); }
+    }
+    stop.classList.toggle('je', je); stop.inert = !je;
+  };
   stop.addEventListener('click', () => show.emit('hrat'));
   show.on('hraje', ukazStop);
   new IntersectionObserver(z => { pryc = !z.at(-1).isIntersecting; ukazStop(); }).observe(pult.closest('#stage') ?? pult);
@@ -268,12 +270,12 @@ function svetelnyPult(pult, klid) {
   };
   const mir2 = (x, y, cas) => { cil.x = omez(x); cil.y = omez(y); mirCas = cas; nastavPohyb('rucne'); popisMireni(); zmena('mireni'); };
   popisMireni();
-  let ram, xyTuk = 0;
+  let ram, xyTuk = 0, xyX = 0, xyY = 0;
   xy.addEventListener('pointerdown', e => {
     if (e.button || tahne) return;
     e.preventDefault(); xy.focus({ preventScroll: true });
-    if (e.timeStamp - xyTuk < 340) { xyTuk = 0; mir2(.5, .6, .14); return; }
-    xyTuk = e.timeStamp;
+    if (e.timeStamp - xyTuk < 340 && Math.hypot(e.clientX - xyX, e.clientY - xyY) < DVOJKLIK) { xyTuk = 0; mir2(.5, .6, .14); return; }
+    xyTuk = e.timeStamp; xyX = e.clientX; xyY = e.clientY;
     ram = xy.getBoundingClientRect(); tahne = true; xy.classList.add('drzi'); xy.setPointerCapture(e.pointerId);
     mir2((e.clientX - ram.left) / ram.width, (e.clientY - ram.top) / ram.height, .1);
   });
@@ -302,6 +304,7 @@ function svetelnyPult(pult, klid) {
   let zUkazatele = false;
   oslnit.addEventListener('pointerdown', e => { if (e.button) return; zUkazatele = true; stisk(); });
   for (const u of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) oslnit.addEventListener(u, uvolni);
+  for (const u of ['pointercancel', 'pointerleave', 'blur']) oslnit.addEventListener(u, () => { zUkazatele = false; });   // no click will follow
   addEventListener('blur', uvolni);
   oslnit.addEventListener('contextmenu', e => e.preventDefault());
   oslnit.addEventListener('keydown', e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { zUkazatele = true; stisk(); } });

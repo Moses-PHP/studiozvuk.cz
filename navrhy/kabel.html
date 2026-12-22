@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Studio Zvuk – styl Kabel</title><link rel="stylesheet" href="sdilene.css">
+<style>
+body{background:var(--zluta);color:var(--ink);position:relative}
+#kabel{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible;max-width:none}
+main{position:relative}
+main>section{position:relative;padding:0 6vw}
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);align-items:center;gap:5vw}
+.hero .logo{width:min(100%,86svh);height:auto}
+.hero h1{font-size:clamp(40px,5.600vw,88px)}.hero p{font-size:clamp(18px,1.600vw,23px);margin:20px 0 28px;max-width:34ch}
+.cta{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:14px 28px;border-radius:99px;position:relative;z-index:2}
+.cta:hover{background:#000}
+.sl{min-height:125svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8vw}
+.sl h2{font-size:clamp(38px,5vw,80px)}.sl p{margin-top:20px;font-size:20px;max-width:40ch}
+.sl.obr .st{order:2}
+.st{position:relative;width:100%;margin:auto}
+.st[data-k=stage]{aspect-ratio:641/386;max-width:640px}.st[data-k=mic]{aspect-ratio:1/1.250;max-width:290px}.st[data-k=camera]{aspect-ratio:544/357;max-width:540px}
+.foto{padding-block:4vh!important}.foto img{display:block;width:100%;height:min(82svh,60vw);object-fit:cover;position:relative;z-index:2}
+.tym{padding-block:16vh 6vh!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;z-index:2}
+.tym img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.tym h3{font-size:26px;line-height:1.2;margin-top:12px}
+.konec{min-height:92svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:24px}
+.konec h2{font-size:clamp(40px,6vw,96px)}
+.zdir{position:relative;z-index:2;display:flex;align-items:center;gap:22px;background:var(--ink);color:#fff;border-radius:26px;padding:26px 44px 26px 30px;text-decoration:none;font-weight:900;font-size:clamp(26px,4vw,54px);line-height:1;transition:background .4s,color .4s,transform .5s cubic-bezier(.2,1.600,.4,1)}
+.zdir i{width:46px;height:46px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 9px #8d8a84;flex:none;transition:box-shadow .4s}
+.zapojeno .zdir{transform:scale(1.060);background:#fff;color:var(--ink)}.zapojeno .zdir i{box-shadow:inset 0 0 0 9px var(--teal)}
+.konec small{font-size:17px}
+/* station parts appear when the cable reaches them */
+.dil{opacity:0;transition:opacity .35s}.on>.dil{opacity:1}
+.vetev{stroke-dasharray:1 2;stroke-dashoffset:1.100;opacity:0;transition:stroke-dashoffset .9s cubic-bezier(.5,0,.2,1),opacity .01s}.on>.vetev{stroke-dashoffset:0;opacity:1}
+.skok{transform:scale(0);transition:transform .6s cubic-bezier(.2,1.700,.4,1);transform-box:fill-box;transform-origin:center}.on>.skok{transform:none}.on>.d1{transition-delay:.15s}.on>.d2{transition-delay:.27s}.on>.d3{transition-delay:.39s}.on>.d4{transition-delay:.51s}
+@media(max-width:760px){.hero,.sl{grid-template-columns:minmax(0,1fr);align-content:center}.hero{padding-top:70px;gap:9vh}.hero .logo{width:min(82%,46svh)}.sl{min-height:120svh;gap:9vh}.sl.obr .st{order:0}.st[data-k=mic]{max-width:170px}.st[data-k=stage],.st[data-k=camera]{max-width:80%}.tym{grid-template-columns:minmax(0,1fr)}.zdir{padding:20px 26px 20px 20px;gap:14px}}
+</style></head><body>
+<svg id="kabel" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+<main>
+<section class="hero"><div id="logo"></div><div><h1>Zvučíme a svítíme</h1><p>Koncerty, festivaly a další akce. Od malého klubu po velké venkovní pódium.</p><a class="cta" href="tel:+420774743717">Zavolat 774 743 717</a></div></section>
+<section class="sl obr"><div class="st" data-k="stage"></div><div><h2>Stage, která zní a je vidět</h2><p>Přivezeme zvuk i světla, všechno zapojíme a celou akci odbavíme.</p></div></section>
+<section class="foto"><img src="foto/kapela.webp" alt="Koncert v klubu, kapela pod tyrkysovými a oranžovými světly"></section>
+<section class="sl"><div class="st" data-k="mic"></div><div><h2>Nahráváme a mícháme</h2><p>Hudební nástroje i hlas. Postaráme se o mix a mastering.</p></div></section>
+<section class="sl obr"><div class="st" data-k="camera"></div><div><h2>Natáčíme a stříháme</h2><p>Videoklipy, záznamy koncertů a další video včetně postprodukce.</p></div></section>
+<section class="tym"><div><img src="foto/profilovka_robin.webp" alt=""><h3>Robin Klose</h3>Mistr zvuku</div><div><img src="foto/profilovka_matej.webp" alt=""><h3>Matěj Trojan</h3>Mistr světla</div><div><img src="foto/profilovka_mates.webp" alt=""><h3>Matyáš Prorok</h3>Pódiový technik</div></section>
+<section class="konec"><h2>Zapojte nás</h2><a class="zdir" href="tel:+420774743717"><i></i>774 743 717</a><small>Robin Klose, <a href="mailto:robin@studiozvuk.cz">robin@studiozvuk.cz</a></small></section>
+</main>
+<script src="sdilene.js"></script><script>{
+const $=s=>document.querySelector(s),svg=$('#kabel'),INK='#1d1c1a';
+$('#logo').innerHTML=SZ.logoSvg({cls:'kresli'});
+[[.1,.9],[.75,.9],[1.500,.3],[1.700,.3]].forEach(([d,t],i)=>{const e=$('#logo .z'+i);e.style.animationDelay=d+'s';e.style.animationDuration=t+'s'});
+document.querySelectorAll('#logo .s').forEach((e,i)=>{e.style.animationDelay=1.900+i*.08+'s';e.style.animationDuration='.5s'});
+let main,plug,wire,L=0,cum=[],st=[],cur=0,ready=SZ.still?0:performance.now()+2000;
+const rect=e=>{const r=e.getBoundingClientRect();return{x:r.left+scrollX,y:r.top+scrollY,w:r.width,h:r.height}};
+function build(){
+ svg.innerHTML='';const H=document.documentElement.scrollHeight,Wd=document.documentElement.clientWidth;svg.setAttribute('width',Wd);svg.setAttribute('height',$('main').offsetHeight);
+ const lg=rect($('#logo svg')),k=lg.w/700,W=49*k;
+ const mob=Wd<=760,EDGE=1;let p={x:lg.x+675*k,y:lg.y+371*k},d=`M${p.x} ${p.y}`,dir=[.6,.8];
+ const to=(q,e,f=.5)=>{const l=Math.hypot(q.x-p.x,q.y-p.y)*f;d+=`C${p.x+dir[0]*l} ${p.y+dir[1]*l} ${q.x-e[0]*l} ${q.y-e[1]*l} ${q.x} ${q.y}`;p=q;dir=e};
+ const ln=(x,y)=>{d+=`L${x} ${y}`;const l=Math.hypot(x-p.x,y-p.y)||1;dir=[(x-p.x)/l,(y-p.y)/l];p={x,y}};
+ const len=()=>{const t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',d);return t.getTotalLength()};
+ let under='',over='';st=[];const g=(s,o,at)=>{under+=`<g class="stan">${s}</g>`;over+=`<g class="stan">${o}</g>`;st.push(at)};
+ const S={};document.querySelectorAll('.st').forEach(e=>S[e.dataset.k]=rect(e));
+ {const r=S.stage,u=r.w/641,X=v=>r.x+v*u,Y=v=>r.y+v*u;
+  ln(lg.x+752*k,lg.y+474*k);to({x:X(0),y:Y(0)},[1,0],.55);const at=len();
+  const ic=SZ.icons.stage.body('ks','#fff').replace(/<path class="ln portal"[^>]*>/,'');
+  g(`<rect class="dil" x="${X(0)}" y="${Y(0)}" width="${r.w}" height="${386*u}" fill="${INK}"/><g class="dil zije" transform="translate(${X(-10)} ${Y(-10)}) scale(${u})">${ic}</g>`,`<path class="vetev" pathLength="1" d="M${X(0)} ${Y(0)}V${Y(386)}" stroke="${INK}" stroke-width="${W}"/>`,at);
+  ln(X(641),Y(0));ln(X(641),Y(386))}
+ {const r=S.mic,u=r.w,X=v=>r.x+v*u,Y=v=>r.y+v*u;const R=.5;
+  const midY=S.stage.y+S.stage.h+(r.y-S.stage.y-S.stage.h)*.86;
+  to({x:X(0),y:Y(.62)},[0,1],.55);const at=len();d+=`A${R*u} ${R*u} 0 0 0 ${X(1)} ${Y(.62)}`;p={x:X(1),y:Y(.62)};dir=[0,-1];ln(X(1),Y(.42));
+  const cw=.54,cx=.5-cw/2;
+  g(`<g class="skok" ><clipPath id="kc"><rect x="${X(cx)}" y="${Y(-.18)}" width="${cw*u}" height="${1.060*u}" rx="${cw*u/2}"/></clipPath><g clip-path="url(#kc)"><rect x="${X(cx)}" y="${Y(-.18)}" width="${cw*u}" height="${1.060*u}" fill="${INK}"/><g class="zije"><rect class="level" style="transform-box:fill-box;transform-origin:50% 100%" x="${X(cx)}" y="${Y(-.18)}" width="${cw*u}" height="${1.060*u}" fill="#ff7a00"/></g></g><rect x="${X(cx)}" y="${Y(-.18)}" width="${cw*u}" height="${1.060*u}" rx="${cw*u/2}" stroke="${INK}" stroke-width="${W*.6}"/></g><path class="vetev" pathLength="1" d="M${X(.5)} ${Y(1.120)}V${Y(1.360)}" stroke="${INK}" stroke-width="${W}"/>`,'',at)}
+ {const r=S.camera,u=r.w/544,X=v=>r.x+v*u,Y=v=>r.y+v*u; // mirrored camera
+  to({x:X(110),y:Y(0)},[1,0],.6);ln(X(255),Y(0));to({x:X(292),y:Y(104)},[-.35,.94],.62);const at=len();
+  g(`<g class="skok d1" ><path d="M${X(340)} ${Y(165)}L${X(445)} ${Y(133)}H${X(544)}V${Y(288)}H${X(445)}L${X(340)} ${Y(256)}Z" fill="#fff" stroke="${INK}" stroke-width="${W*.6}"/></g><rect class="dil" x="${X(0)}" y="${Y(104)}" width="${346*u}" height="${253*u}" fill="#fff"/>
+   <g class="skok d2"><rect x="${X(52)}" y="${Y(164)}" width="${139*u}" height="${120*u}" rx="${10*u}" fill="${INK}"/><path d="M${X(66)} ${Y(224)}l${12*u} ${-20*u}l${13*u} ${44*u}l${14*u} ${-70*u}l${14*u} ${88*u}l${13*u} ${-60*u}l${13*u} ${32*u}l${12*u} ${-14*u}h${20*u}" stroke="var(--zluta)" stroke-width="${7*u}"/></g><g class="zije dil"><circle class="rec" cx="${X(262)}" cy="${Y(196)}" r="${22*u}" fill="#f21d1d"/></g>`,
+   `<path class="vetev" pathLength="1" d="M${X(292)} ${Y(104)}H${X(346)}V${Y(357)}H${X(0)}" stroke="${INK}" stroke-width="${W}"/>`,at);
+  ln(X(0),Y(104));ln(X(0),Y(357));if(mob){const b=S.camera.y+S.camera.h;to({x:EDGE,y:b+innerHeight*.085},[0,1],.5);ln(EDGE,b+innerHeight*.45)}}
+ {const z=rect($('.zdir i')),t=rect($('.tym'));const tx=mob?EDGE:Math.max(W*.8,t.x+Wd*.03);
+  to({x:tx,y:t.y+t.h*.35},[0,1],.4);ln(tx,t.y+t.h*.8);to({x:z.x+z.w/2-W*2.600,y:z.y+z.h/2},[1,0],.6)}
+ svg.innerHTML=under+`<path id="m" d="${d}" stroke="${INK}" stroke-width="${W}"/>`+over+
+  `<g id="plug"><g transform="scale(${W/36})"><rect x="0" y="-26" width="58" height="52" rx="10" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M12 -12V12M26 -12V12" stroke="${INK}" stroke-width="6"/><path d="M58 -9H92V-7H100L112 0L100 7H92V9H58Z" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M80 -9V9" stroke="${INK}" stroke-width="6"/></g></g>`;
+ main=$('#m');plug=$('#plug');L=main.getTotalLength();main.style.strokeDasharray=`${L} ${L}`;cum=[];let my=0;for(let i=0;i<=900;i++){my=Math.max(my,main.getPointAtLength(L*i/900).y);cum.push(my)}
+}
+let lastT=0;
+function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+ if(t>ready){const maxS=document.documentElement.scrollHeight-innerHeight,f=scrollY/maxS;
+  const Y=scrollY+innerHeight*(.62+.2*f);let i=cum.findIndex(v=>v>Y);if(i<0||f>.985)i=900;let goal=SZ.still?L:Math.max(innerHeight*.12,L*i/900);
+  cur+=(goal-cur)*(1-Math.exp(-dt*5));if(Math.abs(goal-cur)<.5)cur=goal}
+ main.style.strokeDashoffset=L-cur;main.style.opacity=cur>1?1:0;
+ const a=main.getPointAtLength(Math.max(0,cur-6)),b=main.getPointAtLength(cur),an=cur<6?53:Math.atan2(b.y-a.y,b.x-a.x)*57.296;
+ plug.setAttribute('transform',`translate(${b.x} ${b.y}) rotate(${an})`);plug.style.opacity=cur>1?1:0;
+ const G=svg.querySelectorAll('.stan');st.forEach((s,i)=>{const on=cur>=s;G[i].classList.toggle('on',on);G[i+st.length].classList.toggle('on',on)});
+ document.body.classList.toggle('zapojeno',cur>=L-2);
+ requestAnimationFrame(frame)}
+const re=()=>{const f=cur/(L||1);build();cur=f*L};
+document.fonts.ready.then(()=>{build();requestAnimationFrame(frame);new ResizeObserver(re).observe($('main'))});
+}</script></body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Studio Zvuk – styl Světla</title><link rel="stylesheet" href="sdilene.css">
+<style>
+body{background:#050505;color:#fff}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;cursor:crosshair}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nahore{position:absolute;left:5vw;top:clamp(70px,9vh,110px);width:clamp(150px,17vw,270px);color:var(--zluta)}
+.dole{position:absolute;inset:auto 0 0;padding:0 5vw 5vh;display:grid;grid-template-columns:minmax(0,1.300fr) minmax(0,1fr);gap:4vw;align-items:end}
+h1{font-size:clamp(46px,8vw,136px);text-shadow:0 2px 30px #000a}
+.dole p{font-size:20px;max-width:34ch;margin-bottom:18px;text-shadow:0 1px 10px #000}
+.cta{display:inline-block;background:var(--zluta);color:var(--ink);font-weight:700;font-size:19px;padding:13px 26px;border-radius:99px;text-decoration:none}
+.sceny{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#111}
+.sceny button{font:700 clamp(17px,1.700vw,24px)/1.200 'Titillium Web',sans-serif;color:#fff;background:none;border:0;border-top:6px solid var(--c);padding:22px 5vw 26px 24px;text-align:left;cursor:pointer;min-height:44px;transition:background .3s,color .3s}
+.sceny button[aria-pressed=true]{background:var(--c);color:#111}
+@media(max-width:760px){.dole{grid-template-columns:minmax(0,1fr);gap:16px}.sceny button{padding:16px 10px;font-size:16px}}
+</style></head><body>
+<main><section class="hero" id="hero"><canvas id="c" aria-hidden="true"></canvas><div class="nahore" id="logo"></div>
+<div class="dole"><h1>Zvučíme a svítíme</h1><div><p id="popis"></p><a class="cta" href="tel:+420774743717">Zavolat 774 743 717</a></div></div></section>
+<div class="sceny" id="sceny"></div></main>
+<script src="sdilene.js"></script><script>{
+const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),hero=$('#hero');
+$('#logo').innerHTML=SZ.logoSvg();
+const SC=[{n:'Zvučíme, svítíme',f:'kapela',c:['#19c3dd','#ffb74a'],a:'#ffb74a',t:'Posviťte si na stage. Ozvučíme a nasvítíme koncert, festival i menší akci.'},
+{n:'Nahráváme, mícháme',f:'endee05',c:['#8fe9ff','#ffffff'],a:'#19c3dd',t:'Nahrajeme nástroje i hlas a postaráme se o mix a mastering.'},
+{n:'Natáčíme, stříháme',f:'endee01',c:['#9b7bff','#ff5a4a'],a:'#b79cff',t:'Videoklipy a záznamy koncertů, od natáčení po střih.'}];
+SC.forEach(s=>{s.im=new Image();s.im.src=`foto/${s.f}.webp`});
+$('#sceny').innerHTML=SC.map((s,i)=>`<button style="--c:${s.a}" data-i="${i}">${s.n}</button>`).join('');
+let cur=0,prev=0,sw=-9,W,H,D,mx=null,my=0,lastMove=-9,flash=0;
+const cue=i=>{if(i!==cur){prev=cur;cur=i;sw=performance.now()/1000}document.querySelectorAll('#sceny button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#popis').textContent=SC[i].t};cue(0);
+$('#sceny').onclick=e=>{const b=e.target.closest('button');if(b){cue(+b.dataset.i);auto=1e9}};let auto=0;
+const size=()=>{D=Math.min(devicePixelRatio,1.500);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*D;cv.height=H*D};size();addEventListener('resize',size);
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;lastMove=performance.now()/1000});
+hero.addEventListener('pointerdown',e=>{if(!e.target.closest('a'))flash=1});
+const beams=[.1,.26,.42,.58,.74,.9].map((u,i)=>({u,i,x:0,y:0,s:0}));
+const cover=(im,a)=>{if(!im.complete||!im.naturalWidth)return;const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.globalAlpha=a;x.drawImage(im,(W-w)/2,(H-h)*.4,w,h);x.globalAlpha=1};
+const haze=Array.from({length:26},()=>[Math.random(),Math.random(),.1+Math.random()*.2,Math.random()*6]);
+let lt=0;
+function frame(ms){const t=ms/1000,dt=Math.min(.05,t-lt);lt=t;flash*=Math.exp(-dt*2.200);
+ if(!SZ.still&&auto<1e8&&t-auto>9){auto=t;if(t>5)cue((cur+1)%3)}
+ const p=Math.min(1,(t-sw)/1.400),S=SC[cur],im=S.im;x.setTransform(D,0,0,D,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#050505';x.fillRect(0,0,W,H);
+ // room light: old scene fades to black, new one comes up
+ if(p<.5)cover(SC[prev].im,.2*(1-p*2));else cover(im,.2*(p*2-1)+flash*.8);
+ const act=mx!==null&&t-lastMove<4,topY=-H*.05,R=Math.max(90,Math.min(W,H)*.17);
+ const show=p<.5?SC[prev]:S,col=show.c,gate=Math.abs(p*2-1);
+ for(const b of beams){const sweep=SZ.still?0:1;
+  let gx=W*(b.u+.17*Math.sin(t*.55*sweep+b.i*1.300)),gy=H*(.52+.17*Math.sin(t*.42*sweep+b.i*2.100));
+  if(act){const k=(b.i===2||b.i===3)?1:.0;if(k){gx=mx+(b.i===2?-14:14);gy=my}else{gx=gx*.6+mx*.4}}
+  if(!b.s){b.x=gx;b.y=gy;b.s=1}const k=1-Math.exp(-dt*(act?7:2.500));b.x+=(gx-b.x)*k;b.y+=(gy-b.y)*k;
+  const ox=W*b.u,an=Math.atan2(b.y-topY,b.x-ox),r=R*((b.i===2||b.i===3)?1.250:.95),nx=-Math.sin(an),ny=Math.cos(an);
+  // pool: the photo is lit where the beam lands
+  x.save();x.beginPath();x.ellipse(b.x,b.y,r*1.150,r,an,0,7);x.clip();cover(show.im,.92*gate);x.restore();
+  x.globalCompositeOperation='screen';const c=col[b.i%2],g=x.createLinearGradient(ox,topY,b.x,b.y);g.addColorStop(0,c+'d0');g.addColorStop(.35,c+'55');g.addColorStop(1,c+'0c');x.fillStyle=g;x.globalAlpha=.75*gate;
+  x.beginPath();x.moveTo(ox-nx*7,topY-ny*7);x.lineTo(b.x-nx*r,b.y-ny*r);x.lineTo(b.x+nx*r,b.y+ny*r);x.lineTo(ox+nx*7,topY+ny*7);x.fill();
+  x.globalAlpha=gate;const h=x.createRadialGradient(ox,0,0,ox,0,70);h.addColorStop(0,'#fff');h.addColorStop(.15,c+'cc');h.addColorStop(1,c+'00');x.fillStyle=h;x.fillRect(ox-70,-10,140,90);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ // drifting haze
+ x.globalCompositeOperation='screen';for(const h of haze){const hx=((h[0]+t*.008*(1+h[2]*3))%1.300-.15)*W,hy=(h[1]*.8+.03*Math.sin(t*.3+h[3]))*H,r=h[2]*W;const g=x.createRadialGradient(hx,hy,0,hx,hy,r);g.addColorStop(0,'rgba(120,130,140,.05)');g.addColorStop(1,'rgba(120,130,140,0)');x.fillStyle=g;x.fillRect(hx-r,hy-r,2*r,2*r)}x.globalCompositeOperation='source-over';
+ const g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(5,5,5,0)');g.addColorStop(1,'rgba(5,5,5,.86)');x.fillStyle=g;x.fillRect(0,H*.5,W,H*.5);
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+}</script></body></html>

@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&display=swap');
+:root{--zluta:#ffcd59;--ink:#1d1c1a;--teal:#0bb5ca;--orange:#ff9200;--fial:#a873b4}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 18px/1.5 'Titillium Web',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:900;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+img,svg{max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.prepinac{position:fixed;z-index:50;top:12px;right:12px;display:flex;background:var(--ink);border-radius:99px;padding:4px;font-size:14px;font-weight:600;box-shadow:0 0 0 1px #fff2}
+.prepinac a{color:#fff;text-decoration:none;padding:7px 13px;border-radius:99px}
+.prepinac a:hover{background:#fff2}
+.prepinac a[aria-current]{background:var(--zluta);color:var(--ink)}
+@media(max-width:560px){.prepinac{left:8px;right:8px;top:8px;justify-content:space-between}.prepinac a{padding:7px 8px;font-size:13px}}
+
+/* Icon loops, 112 BPM: one beat = 536 ms */
+.icon,.logo{display:block;overflow:visible}
+.zije .beam{animation:beam 4.3s ease-in-out infinite alternate}
+.zije .b1{animation-duration:3.200s;animation-direction:alternate-reverse}.zije .b2{animation-duration:3.700s}.zije .b3{animation-duration:4.800s;animation-direction:alternate-reverse}
+@keyframes beam{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.zije .side{animation:side 2.144s ease-in-out infinite alternate}.zije .side.o{animation-duration:3.216s;animation-direction:alternate-reverse}
+@keyframes side{from{transform:rotate(-16deg)}to{transform:rotate(13deg)}}
+.zije .cone{animation:cone .536s cubic-bezier(.1,.8,.3,1) infinite}
+@keyframes cone{0%{transform:scale(1.55)}100%{transform:scale(1)}}
+.zije .spk{animation:kick .536s cubic-bezier(.1,.8,.3,1) infinite}
+@keyframes kick{0%{transform:translateY(-3px)}100%{transform:none}}
+.zije .mon{animation:mon 2.144s cubic-bezier(.2,.9,.3,1) infinite}.zije .m1{animation-delay:.536s}.zije .m2{animation-delay:1.072s}.zije .m3{animation-delay:1.608s}
+@keyframes mon{0%{transform:none}6%{transform:translateY(-16px)}25%,100%{transform:none}}
+.zije .wave{animation:wave 1.608s linear infinite}.zije .w1{animation-delay:.2s}.zije .w2{animation-delay:.4s}
+@keyframes wave{0%{opacity:.08;transform:translateX(-14px)}25%{opacity:1;transform:none}80%,100%{opacity:.08;transform:translateX(10px)}}
+.zije .level{animation:level 2.144s ease-out infinite}
+@keyframes level{0%{transform:scaleY(.2)}8%{transform:scaleY(.9)}22%{transform:scaleY(.45)}30%{transform:scaleY(.72)}46%{transform:scaleY(.3)}54%{transform:scaleY(1)}75%{transform:scaleY(.5)}82%{transform:scaleY(.66)}100%{transform:scaleY(.2)}}
+.zije .rec{animation:rec 1.072s steps(1) infinite}
+@keyframes rec{0%{opacity:1}60%{opacity:.15}}
+.zije .lens{animation:lens 4.288s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes lens{0%,20%{transform:none}35%,65%{transform:translateX(52px)}85%,100%{transform:none}}
+.zije .track{animation:track 1.200s linear infinite}
+@keyframes track{to{transform:translateX(-70px)}}
+/* Draw-in */
+.kresli .ln,.kresli .z,.kresli .s{stroke-dasharray:1 2;animation:draw 1s cubic-bezier(.6,0,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1.080}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

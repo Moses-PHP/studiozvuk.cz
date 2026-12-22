@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Studio Zvuk – styl Zvukovka</title><link rel="stylesheet" href="sdilene.css">
+<style>
+body{background:#141312;color:#fff}
+.hero{height:100svh;min-height:680px;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{width:100%;height:100%;display:block;background:#141312;padding:58px 0 10px}
+.pult{background:#d9d4ca;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.250fr);gap:4vw;padding:26px 5vw 24px;align-items:center}
+.pult h1{font-size:clamp(34px,4.200vw,66px)}.pult p{margin:10px 0 18px;max-width:42ch}
+.akce{display:flex;flex-wrap:wrap;gap:12px}
+.akce>*{font:700 18px 'Titillium Web',sans-serif;border-radius:99px;padding:11px 22px;min-height:48px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#hraj{background:var(--ink);color:#fff}#hraj[aria-pressed=true]{background:#d5281f}.akce a{background:var(--zluta);color:var(--ink)}
+.stopy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.stopa{display:grid;justify-items:center;gap:8px;background:#c6c0b4;border-radius:10px;padding:8px 6px 12px}
+.stopa label{width:100%;text-align:center;font-weight:700;font-size:15px;border-radius:5px;padding:4px 0;color:#111;background:var(--c)}
+.draha{display:flex;gap:9px;height:clamp(120px,19vh,180px)}
+.vu{width:9px;border-radius:5px;background:#2a2826;position:relative;overflow:hidden}
+.vu i{position:absolute;inset:0;background:linear-gradient(to top,#3fae5a 55%,#f2b705 78%,#e5341f 92%);transform-origin:bottom;clip-path:inset(100% 0 0 0)}
+input[type=range]{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:44px;height:100%;margin:0;background:none;cursor:grab;touch-action:none}
+input::-webkit-slider-runnable-track{width:8px;background:#2a2826;border-radius:4px;margin:0 auto}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:26px;margin-left:-17px;border-radius:5px;background:linear-gradient(#f7f5f0 0 44%,#1d1c1a 44% 56%,#e6e2d9 56%);box-shadow:0 3px 6px #0006}
+input::-moz-range-track{width:8px;background:#2a2826;border-radius:4px}
+input::-moz-range-thumb{width:42px;height:26px;border:0;border-radius:5px;background:linear-gradient(#f7f5f0 0 44%,#1d1c1a 44% 56%,#e6e2d9 56%)}
+@media(max-width:860px){.hero{height:auto;min-height:0;grid-template-rows:auto auto}#stage{height:auto;aspect-ratio:1000/760;padding:52px 0 0}.pult{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 16px}.stopy{gap:4px}.stopa{padding:5px 2px 10px}.stopa label{font-size:12.500px}.draha{gap:3px}input[type=range]{width:38px}}
+</style></head><body>
+<main class="hero"><svg id="stage" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pódium s kapelou, které reaguje na mixpult"></svg>
+<section class="pult"><div><h1>Zvučíme a svítíme</h1><p>Zkuste si to smíchat. Každý tahač ovládá kus pódia nahoře.</p><div class="akce"><button id="hraj" aria-pressed="false">Pustit kapelu</button><a href="tel:+420774743717">Zavolat 774 743 717</a></div></div>
+<div class="stopy" id="stopy"></div></section></main>
+<script src="sdilene.js"></script><script>{
+const $=s=>document.querySelector(s),Y='#ffcd59',K='#141312';
+const CH=[['bici','Bicí','#ff8d6b',.8],['basa','Basa','#7ec8ff',.75],['kytara','Kytara','#b9e07a',.7],['zpev','Zpěv','#ffd45e',.75],['svetla','Světla','#d9a5ea',.8],['master','Hlavní','#ffffff',.8]];
+$('#stopy').innerHTML=CH.map(([k,n,c,v])=>`<div class="stopa" style="--c:${c}"><div class="draha"><input type="range" id="f-${k}" min="0" max="1" step=".01" value="${v}"><div class="vu"><i id="v-${k}"></i></div></div><label for="f-${k}">${n}</label></div>`).join('');
+if(innerWidth<=860)$('#stage').setAttribute('viewBox','300 20 1000 760');
+const fad=k=>+$('#f-'+k).value;
+// --- stage drawing, same line weight family as the icon
+const box=(x,y,w,h,r=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+const arr=(x,m)=>Array.from({length:6},(_,i)=>`<g transform="rotate(${m*i*3} ${x} ${130+i*50})"><rect x="${x-52+m*-i*i*1.200}" y="${108+i*49}" width="104" height="42" rx="6" fill="#1f1d1b" stroke="#fff" stroke-width="7"/><circle class="kuz" cx="${x-24+m*-i*i*1.200}" cy="${129+i*49}" r="8" fill="#fff"/><circle class="kuz" cx="${x+24+m*-i*i*1.200}" cy="${129+i*49}" r="8" fill="#fff"/></g>`).join('');
+const sub=x=>`<g class="sub"><rect x="${x-80}" y="560" width="160" height="120" rx="8" fill="#1f1d1b" stroke="#fff" stroke-width="9"/><circle cx="${x}" cy="620" r="40" stroke="#fff" stroke-width="7" fill="none"/><circle class="kuz" cx="${x}" cy="620" r="18" fill="#fff"/></g>`;
+$('#stage').innerHTML=`<defs>${['#a873b4','#0bb5ca','#ff9200'].map((c,i)=>`<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
+<g id="paprsky">${Array.from({length:8},(_,i)=>`<path d="M${345+i*130} 62L${225+i*130} 720H${465+i*130}Z" fill="url(#g${[0,1,2,0,0,2,1,0][i]})"/>`).join('')}</g>
+<g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M130 690V40H1470V690" stroke-width="22"/>
+<path d="M240 62H1360" stroke-width="5"/>${Array.from({length:8},(_,i)=>`<rect class="hlava" x="${325+i*130}" y="46" width="40" height="34" rx="7" fill="#1f1d1b" stroke-width="7"/>`).join('')}</g>
+<g id="znak" transform="translate(618 120)" stroke="${Y}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="scale(.46)"><g stroke-width="49">${SZ.logo.strokes.map(d=>`<path d="${d}"/>`).join('')}</g><g stroke-width="10" stroke-linecap="butt">${SZ.logo.studio.map(d=>`<path d="${d}"/>`).join('')}</g></g></g>
+${arr(230,-1)}${arr(1370,1)}${sub(230)}${sub(1370)}
+<path d="M320 690H1280" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<g stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="${K}">
+<g id="n-bici" stroke="#ff8d6b"><path d="M705 676V500M905 676V500" fill="none"/><ellipse class="cinel" cx="705" cy="498" rx="58" ry="9"/><ellipse class="cinel" cx="905" cy="498" rx="58" ry="9"/>${box(728,520,70,50)}${box(812,520,70,50)}${box(655,580,74,56)}${box(881,580,74,56)}<circle cx="805" cy="616" r="62"/><circle class="kop" cx="805" cy="616" r="34" fill="#ff8d6b" stroke="none"/></g>
+<g id="n-basa" stroke="#7ec8ff">${box(490,500,120,180)}<circle cx="550" cy="620" r="40"/><circle class="kop" cx="550" cy="620" r="18" fill="#7ec8ff" stroke="none"/><circle cx="550" cy="545" r="20"/><path d="M405 676C378 676 372 640 396 628C386 604 400 588 418 591C438 594 444 612 431 630C454 644 442 676 405 676ZM420 591L446 430M436 432H458"/></g>
+<g id="n-kytara" stroke="#b9e07a">${box(1000,560,140,120)}<circle cx="1070" cy="625" r="36"/><circle class="kop" cx="1070" cy="625" r="16" fill="#b9e07a" stroke="none"/><path d="M1190 676C1165 676 1160 640 1182 628C1172 606 1184 592 1202 594C1222 596 1228 612 1216 630C1238 644 1226 676 1190 676ZM1204 594L1222 462"/></g>
+<g id="n-zpev" stroke="${Y}"><path d="M650 690L650 560M620 690H680M650 560L664 470" fill="none"/><rect x="646" y="412" width="40" height="62" rx="20" transform="rotate(12 666 443)"/><g class="vlny" fill="none"><path d="M712 418A40 40 0 0 1 706 478"/><path d="M738 400A70 70 0 0 1 730 500"/></g></g></g>`;
+// --- one sequencer drives both picture and sound
+const BPM=112,B=60/BPM,LOOP=16; // beats
+const kick=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,14.500,15],snare=[1,3,5,7,9,11,13,15],hat=Array.from({length:32},(_,i)=>i/2);
+const roots=[45,41,48,43],bass=[];roots.forEach((r,b)=>[0,.75,1.500,2.500,3,3.500].forEach((o,i)=>bass.push([b*4+o,r-12+(i===4?7:0)])));
+const chord=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],gtr=[];chord.forEach((c,b)=>[.5,1.500,2,2.500,3.500].forEach(o=>gtr.push([b*4+o,c])));
+const mel=[[0,69,1.500],[1.500,72,1],[2.500,71,.5],[3,69,1],[4,65,1.500],[5.500,69,2],[8,67,1],[9,72,1.500],[10.500,76,1.500],[12,74,2],[14,71,1.750]];
+let ac,out,bus={},on=false,t0=0,next=0,vis0=performance.now()/1000;
+const hz=m=>440*2**((m-69)/12);
+function init(){ac=new AudioContext();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.connect(comp).connect(ac.destination);
+ for(const k of['bici','basa','kytara','zpev']){bus[k]=ac.createGain();bus[k].connect(out)}
+ const n=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;init.noise=n}
+const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+function noise(t,f,type,p,d){const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=init.noise;q.type=type;q.frequency.value=f;env(g,t,.001,p,d);s.connect(q).connect(g).connect(bus.bici);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+function osc(t,f,type,p,a,d,b,cut){const o=ac.createOscillator(),g=ac.createGain(),q=ac.createBiquadFilter();o.type=type;o.frequency.value=f;q.type='lowpass';q.frequency.value=cut;env(g,t,a,p,d);o.connect(q).connect(g).connect(bus[b]);o.start(t);o.stop(t+a+d+.1);return o}
+function beat(i,t){ // schedule events in [i,i+.25)
+ const hit=o=>Math.abs(o-i)<.01;
+ if(kick.some(hit)){const o=osc(t,140,'sine',.95,.002,.26,'bici',900);o.frequency.exponentialRampToValueAtTime(46,t+.11)}
+ if(snare.some(hit)){noise(t,1500,'highpass',.4,.15);osc(t,190,'triangle',.3,.001,.1,'bici',2000)}
+ if(hat.some(hit))noise(t,8000,'highpass',.13,.04);
+ bass.filter(e=>hit(e[0])).forEach(e=>osc(t,hz(e[1]),'sawtooth',.5,.006,.36,'basa',420));
+ gtr.filter(e=>hit(e[0])).forEach(e=>e[1].forEach((m,j)=>osc(t+j*.012,hz(m),'sawtooth',.1,.004,.42,'kytara',2300)));
+ mel.filter(e=>hit(e[0])).forEach(([,m,l])=>{const o=osc(t,hz(m),'triangle',.3,.05,l*B,'zpev',1800),v=ac.createOscillator(),vg=ac.createGain();v.frequency.value=5.400;vg.gain.value=hz(m)*.012;v.connect(vg).connect(o.frequency);v.start(t);v.stop(t+l*B+.2)})}
+setInterval(()=>{if(!on)return;while(next<ac.currentTime+.15){beat(((next-t0)/B)%LOOP,next);next+=B/4}
+ const m=fad('master');out.gain.setTargetAtTime(m*m*.9,ac.currentTime,.03);for(const k in bus)bus[k].gain.setTargetAtTime(fad(k)**2*1.500,ac.currentTime,.03)},30);
+$('#hraj').onclick=async e=>{if(!ac)init();on=!on;if(on){ac.resume();t0=next=ac.currentTime+.08}else{vis0=performance.now()/1000-((ac.currentTime-t0));ac.suspend()}
+ e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Zastavit kapelu':'Pustit kapelu'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)$('#hraj').click()});
+// --- picture
+const e=(ev,b,dec)=>{let m=0;for(const x of ev){let d=(b-(x[0]??x)+LOOP)%LOOP;m=Math.max(m,Math.exp(-d*dec))}return m};
+const el=Object.fromEntries(['bici','basa','kytara','zpev'].map(k=>[k,$('#n-'+k)]));
+const paint=[...document.querySelectorAll('#paprsky path')],kuz=[...document.querySelectorAll('.kuz')].map(c=>[c,+c.getAttribute('r')]),subs=document.querySelectorAll('.sub'),lv={};
+const kop=Object.fromEntries(Object.keys(el).map(k=>[k,el[k].querySelector('.kop')])),kr={bici:34,basa:18,kytara:16},cin=document.querySelectorAll('.cinel'),vl=document.querySelectorAll('.vlny path');
+function draw(){const s=SZ.still&&!on?0:on?Math.max(0,ac.currentTime-t0):performance.now()/1000-vis0,b=(s/B)%LOOP;
+ const M=fad('master'),r={bici:Math.max(e(kick,b,3.500),e(snare,b,4)*.8),basa:e(bass,b,2),kytara:e(gtr,b,2.200),zpev:Math.max(...mel.map(([o,,l])=>{const d=(b-o+LOOP)%LOOP;return d<l?.75+.25*Math.sin(s*30):Math.exp(-(d-l)*4)*.7}))};
+ let sum=0;for(const k in el){const f=fad(k),v=r[k]*f;lv[k]=v;sum+=v*M;el[k].style.opacity=.16+.84*Math.min(1,f*1.500);const j=v*M*13;
+  el[k].setAttribute('transform',`translate(0 ${-j})`);if(kop[k])kop[k].setAttribute('r',kr[k]*(.7+v*.75))}
+ cin.forEach((c,i)=>c.setAttribute('transform',`rotate(${Math.sin(s*24+i)*e(hat,b,3)*7*fad('bici')} ${c.getAttribute('cx')} 498)`));
+ vl.forEach((p,i)=>p.style.opacity=Math.max(0,lv.zpev*1.500-i*.35));
+ const low=Math.max(lv.bici,lv.basa)*M;kuz.forEach(([c,R])=>c.setAttribute('r',R*(.75+low*.8)));subs.forEach(g=>g.setAttribute('transform',`translate(0 ${-low*5})`));
+ const S=fad('svetla');paint.forEach((p,i)=>{const a=Math.sin(s*.9+i*.8)*20*(i%2?1:-1);p.setAttribute('transform',`rotate(${a} ${345+i*130} 62)`);p.style.opacity=S*(.45+.55*(i%2?lv.bici/(fad('bici')||1):.7))});
+ lv.svetla=S*(.75+.25*Math.sin(s*2));lv.master=Math.min(1,sum*.45);
+ const z=1+low*.045;$('#znak').setAttribute('transform',`translate(${800-161*z} ${238-134*z}) scale(${z})`);$('#znak').style.opacity=.25+.75*Math.min(1,M*1.300);
+ for(const k in lv)$('#v-'+k).style.clipPath=`inset(${100-Math.min(1,lv[k])*100}% 0 0 0)`;
+ requestAnimationFrame(draw)}draw();
+}</script></body></html>

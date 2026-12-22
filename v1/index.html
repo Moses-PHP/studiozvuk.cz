@@ -1,0 +1,178 @@
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="ikona-webu.png">
+    <title>Studio Zvuk</title>
+</head>
+<body>
+    <div class="intro">
+        <a href="#top">
+            <img src="logo-zlute.png" alt="Studio Zvuk Logo" class="logo">
+        </a>
+        <div class="cards">
+            <a href="#zvucime" class="card">
+                <img src="ikona-stage.png" alt="Kamera" class="card-icon">
+                <h2>Zvučíme, svítíme</h2>
+                <p>Špičkové ozvučení a osvětlení pro každou akci.</p>
+            </a>
+            <a href="#nahravame" class="card">
+                <img src="ikona-mikrofon.png" alt="Mikrofon" class="card-icon">
+                <h2>Nahráváme, mícháme</h2>
+                <p>Profesionální nahrávání a mix zvuku.</p>
+            </a>
+            <a href="#natacime" class="card">
+                <img src="ikona-kamera.png" alt="Stage" class="card-icon">
+                <h2>Natáčíme, stříháme</h2>
+                <p>Kreativní videoklipy a audiovizuální projekty.</p>
+            </a>
+        </div>
+    </div>
+    <div id="zvucime" class="container">
+        <img src="kapela.jpg" alt="Kapela" class="section-image">
+        <div>
+            <h1>Zvučíme a svítíme</h1>
+            <p>Zařídíme, aby stage zněla a byla vidět. Nabízíme profesionální ozvučení koncertů, festivalů a dalších akcí. Naše technika a zkušenosti zaručují čistý a kvalitní zvuk.</p>
+            <p>Postaráme se také o osvětlení, které dodá vaší akci tu správnou atmosféru. Od malých klubových koncertů po velké venkovní festivaly – jsme tu pro vás.</p>
+            <button class="button" onclick="togglePortfolio()">Zobrazit portfolio akcí</button>
+        </div>
+    </div>
+    <div id="portfolio-events" class="container" style="display: none;">
+        <h2>Portfolio akcí</h2>
+        <div class="portfolio-text">
+            <h3>ENDEE – Žlutý Pes Pardubice</h3>
+            <p>3. května 2024</p>
+            <p>Velmi vydařený koncert jak zvukově a vizuálně, tak hlavně atmosférou.</p>
+        </div>
+        <div class="portfolio-gallery">
+            <img src="endee01.jpg" alt="ENDEE – Foto 1" class="portfolio-photo" onclick="openModal(this)">
+            <img src="endee02.jpg" alt="ENDEE – Foto 2" class="portfolio-photo" onclick="openModal(this)">
+            <img src="endee03.jpg" alt="ENDEE – Foto 3" class="portfolio-photo" onclick="openModal(this)">
+            <img src="endee04.jpg" alt="ENDEE – Foto 4" class="portfolio-photo" onclick="openModal(this)">
+            <img src="endee05.jpg" alt="ENDEE – Foto 5" class="portfolio-photo" onclick="openModal(this)">
+            <img src="endee06.jpg" alt="ENDEE – Foto 6" class="portfolio-photo" onclick="openModal(this)">
+        </div>
+    </div>
+    <div id="image-modal" class="modal" style="display: none;">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modal-image">
+        <button class="prev" onclick="changeImage(-1)">&#10094;</button>
+        <button class="next" onclick="changeImage(1)">&#10095;</button>
+    </div>
+    <div id="nahravame" class="container">
+        <img src="kapela.jpg" alt="Kapela" class="section-image">
+        <div>
+            <h1>Nahráváme a mícháme</h1>
+            <p>Nabízíme profesionální nahrávání ve studiu s moderní technikou. Nahrajeme jakékoliv zvuky, od hudebních nástrojů po hlasové projevy, a vytvoříme z nich jedinečné skladby.</p>
+            <p>Naši zvukaři se postarají o precizní mix a mastering, aby vaše nahrávky zněly dokonale na všech zařízeních. Společně vytvoříme zvuk, který osloví vaše publikum.</p>
+        </div>
+    </div>
+    <div id="natacime" class="container">
+        <img src="kapela.jpg" alt="Kapela" class="section-image">
+        <div>
+            <h1>Natáčíme a stříháme</h1>
+            <p>Specializujeme se na natáčení videoklipů, záznamů koncertů a dalších audiovizuálních projektů. Naše profesionální vybavení a kreativní tým zajistí, že vaše video bude vypadat skvěle.</p>
+            <p>Postaráme se také o střih a postprodukci, aby výsledný materiál odpovídal vašim představám. Vaše projekty dostanou vizuální podobu, která zaujme.</p>
+        </div>
+    </div>
+    <div id="team" class="container">
+        <div class="team-cards">
+            <a href="https://www.instagram.com/studiozvuk.cz/" class="team-card">
+                <img src="profilovka_robin.jpg" alt="Člen týmu 1" class="team-photo">
+                <h2>Robin Klose</h2>
+                <p>Mistr zvuku</p>
+            </a>
+            <a href="https://www.instagram.com/dr.buco/" class="team-card">
+                <img src="profilovka_matej.jpg" alt="Člen týmu 2" class="team-photo">
+                <h2>Matěj Trojan</h2>
+                <p>Mistr světla</p>
+            </a>
+            <a href="https://www.instagram.com/mojz1s/" class="team-card">
+                <img src="profilovka_mates.jpg" alt="Člen týmu 3" class="team-photo">
+                <h2>Matyáš Prorok</h2>
+                <p>Pódiový technik</p>
+            </a>
+        </div>
+    </div>
+    <div id="contact" class="container">
+        <p><strong>Robin Klose</strong></p>
+        <p>Telefon: <a href="tel:+420774743717">774 743 717</a></p>
+        <p>E-mail: <a href="mailto:info@studiozvuk.cz">robin@studiozvuk.cz</a></p>
+        <p>Instagram: <a href="https://www.instagram.com/studiozvuk.cz/" target="_blank" rel="noopener noreferrer">@studiozvuk.cz</a></p>
+    </div>
+    <footer class="footer">
+        &copy; 2025 Studio Zvuk | Web vytvořil <a href="https://matyasprorok.cz" target="_blank" rel="noopener noreferrer">Matyáš Prorok</a>
+    </footer>
+    <script>
+        const containers = document.querySelectorAll('.container');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        });
+
+        containers.forEach(container => observer.observe(container));
+    </script>
+    <script>
+        window.addEventListener('load', () => {
+            const intro = document.querySelector('.intro');
+            const cards = document.querySelectorAll('.cards .card');
+            const img = new Image();
+            img.src = '41.jpg';
+            img.onload = () => {
+                intro.classList.add('loaded');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('visible');
+                    }, index * 200); // Staggered animation
+                });
+            };
+        });
+
+        let currentImageIndex = 0;
+        const images = Array.from(document.querySelectorAll('.portfolio-photo'));
+
+        function togglePortfolio() {
+            const portfolio = document.getElementById('portfolio-events');
+            portfolio.style.display = portfolio.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function openModal(image) {
+            const modal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            modal.style.display = 'block';
+            modalImage.src = image.src;
+            currentImageIndex = images.indexOf(image);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('image-modal');
+            modal.style.display = 'none';
+        }
+
+        function changeImage(direction) {
+            currentImageIndex = (currentImageIndex + direction + images.length) % images.length;
+            const modalImage = document.getElementById('modal-image');
+            modalImage.src = images[currentImageIndex].src;
+        }
+
+        document.addEventListener('keydown', (event) => {
+            const modal = document.getElementById('image-modal');
+            if (modal.style.display === 'block') {
+                if (event.key === 'ArrowLeft') {
+                    changeImage(-1);
+                } else if (event.key === 'ArrowRight') {
+                    changeImage(1);
+                } else if (event.key === 'Escape') {
+                    closeModal();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

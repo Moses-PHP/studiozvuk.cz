@@ -1,0 +1,19 @@
+/* The stage: sticky picture on top, desks scroll underneath it. --podium is its height, each desk fills the rest of the screen. */
+.stage{--podium:max(220px,min(56svh,64vw));position:relative;background:var(--noc);color:#fff}
+main>.stage{padding-inline:0} /* stage and desks bring their own margins */
+.podium{position:sticky;top:0;z-index:1;height:var(--podium);overflow:clip;background:var(--noc)}
+.podium-platno{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Stage box. stage.js sets --box (px) and --cara (line width of the drawing). */
+.stagebox{position:absolute;left:var(--box-x,12px);bottom:var(--box-y,6px);width:var(--box,96px);height:var(--box,96px);display:grid;place-items:center;
+  border:var(--cara,6px) solid var(--zluta);border-radius:calc(var(--box,96px)*.16);background:#1f1d1b}
+.stagebox{--zdirka:calc(var(--box,96px)*.55)}
+.stagebox .zdirka{position:relative;z-index:1}
+.stagebox-vyzva{position:absolute;inset:calc(var(--cara,6px)*-1);border:3px solid var(--zluta);border-radius:inherit;opacity:0;pointer-events:none;animation:stagebox-vyzva 2.4s var(--ven) infinite}
+.stagebox-vyzva+.stagebox-vyzva{animation-delay:1.2s}
+@keyframes stagebox-vyzva{0%{transform:none;opacity:.75}100%{transform:scale(1.5);opacity:0}}
+.stagebox-led{position:absolute;right:9%;top:9%;width:9%;aspect-ratio:1;border-radius:50%;background:#5a5650}
+.stagebox-led::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--kytara);opacity:0;transition:opacity .3s}
+.podium.proud .stagebox-led::after{opacity:1}
+.podium.proud .stagebox-vyzva,.podium.mimo .stagebox-vyzva{animation:none}
+@media(max-width:760px){.stage{--podium:max(220px,38svh)}}
+@media(prefers-reduced-motion:reduce){.stagebox-vyzva{animation:none}}

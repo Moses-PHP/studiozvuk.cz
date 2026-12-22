@@ -16,7 +16,7 @@ Landing page Studia Zvuk (zvučení a svícení akcí). Čisté HTML, CSS a ES m
 ## Časté úpravy
 - **Nová akce:** fotky do `obsah/originaly/` (není v gitu), záznam do `obsah/akce.json`, `python3 tools/akce.py` (potřebuje ImageMagick). Commitnout `obsah/akce.json`, `foto/` i `index.html`. Akce se `"zobrazit": false` se přeskočí; bez viditelné akce zmizí celé portfolio (stav od 22. 12. 2026).
 - **Vlastní stopy:** postup v `docs/STOPY.md`, `tools/stopy.py <složka> --bpm … --od t… --takty 8`. Zpět na vestavěnou kapelu: `--vestavena`.
-- **Telefon:** v `index.html` je na více místech, u tlačítka v kontaktu i v atributu `data-cislo`; také v JSON-LD.
+- **Telefon:** v `index.html` je na více místech, v úvodu, v sekci `#zvucime` (jen telefon), u tlačítka v kontaktu i v atributu `data-cislo`; také v JSON-LD.
 - **Logo a ikony:** `node tools/ikony.mjs` vygeneruje favicony a náhled pro sdílení.
 
 ## Pravidla

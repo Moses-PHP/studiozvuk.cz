@@ -4,23 +4,27 @@ Nový web Studia Zvuk. Živý web (Endora) zůstává beze změny, dokud v2 nen�
 
 ## Rozhodnuto
 - Hlavní téma je zvučení. Služby, tým a kontakt platí jako na v1.
-- Originální landing page postavená na animacích, logo a ikony překreslené do křivek a rozhýbané.
+- Styl: **Kabel + Zvukovka**. Kabel z loga vede celou stránkou a zapojí pódium, které návštěvník ovládá zvukovým a světelným pultem.
 - Hosting GitHub Pages (veřejné repo). DNS domény přepnout až po schválení v2.
-- Fotky a portfolio dodá Studio Zvuk.
+- Fotky, portfolio a stopy pro mix dodá Studio Zvuk.
 
-## Složky
-- `v1/` – kopie živého webu z 22. 12. 2026, neupravovat.
-- `navrhy/` – styly k výběru: `kabel`, `zvukovka`, `svetla`, `pisek`, `znacky` (pohyby loga a ikon).
-- `navrhy/sdilene.js` – logo a ikony jako osy tahů + tloušťka čáry, společné pro všechny styly.
+## Hotovo (22. 12. 2026)
+- Celá stránka: logo psané jedním tahem, kabel, pódium s kapelou, oba pulty, portfolio s galerií, mikrofon, kamera, tým, kontakt, 404.
+- Vestavěná syntetická kapela, než přijdou vlastní stopy; nástroj a návod pro vlastní stopy (`docs/STOPY.md`).
+- Portfolio z `obsah/akce.json`, zatím jedna akce z v1.
+- Panel na doladění pohybu kabelu (`?ladeni`).
+- Projito v Chromiu ve čtyřech velikostech, základní průchod ve Firefoxu a WebKitu.
 
-## Zbývá
-1. Vybrat styl (nebo kombinaci) a pohyb loga.
-2. Dostat fotky, videa a seznam akcí.
-3. Postavit v2 v kořeni repa, fonty hostovat lokálně, doplnit popis a náhled pro sdílení.
-4. Zkontrolovat na telefonu, schválit, přepnout DNS.
+## Čeká na Studio Zvuk
+1. Projít stránku a doladit animace.
+2. Poslechnout vestavěnou kapelu, hlavně syntetický zpěv; dodat vlastní stopy.
+3. Fotky a seznam akcí do portfolia, případně videa. Zkontrolovat popisky stávajících fotek.
+4. Správný e-mail: `robin@studiozvuk.cz`, nebo `info@studiozvuk.cz`? V1 měla v textu robin@ a v odkazu info@, v2 má zatím obojí robin@.
 
-## Pozor
-- V1 má v kontaktu text `robin@studiozvuk.cz`, ale odkaz na `info@studiozvuk.cz`. Ověřit správnou adresu.
-- Při přepnutí DNS zachovat záznamy pro poštu.
+## Před spuštěním
+1. Zkouška na skutečném iPhonu a Androidu: plynulost, zvuk po prvním kliknutí, přepínač tichého režimu, příchozí hovor.
+2. Odebrat `noindex` v `index.html` (v `404.html` zůstává).
+3. Pushnout na GitHub, zapnout Pages, přidat soubor `CNAME` s doménou.
+4. Přepnout DNS a zachovat záznamy pro poštu.
 
-Lokální náhled: `python3 -m http.server 8805 --bind 127.0.0.1` v kořeni.
+Lokální náhled a úpravy: `CLAUDE.md`.

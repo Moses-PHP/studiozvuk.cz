@@ -100,6 +100,7 @@ main>.zvucime{min-height:100svh;overflow:clip}
   background:linear-gradient(to top,var(--c),color-mix(in srgb,var(--c) 46%,transparent) 38%,transparent 96%);clip-path:polygon(47% 100%,53% 100%,100% 0,0 0)}
 .sviti .fin-kuzel{opacity:.68;transition:opacity .9s calc(var(--i)*.14s)}
 /* narrower than the text is long: the beams cross right behind the e-mail, so they stay dim enough for white text */
+@media(max-width:1400px),(max-height:880px){.sviti .fin-kuzel{opacity:.5}} /* laptops: the last line comes close to the lamps */
 @media(max-width:1300px),(orientation:portrait){.sviti .fin-kuzel{opacity:.4}}
 @media(max-width:1100px),(orientation:portrait){.sviti .fin-kuzel{opacity:.3}}
 .sviti .fin-cocka{opacity:1!important}

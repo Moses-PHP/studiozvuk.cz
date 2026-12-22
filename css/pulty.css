@@ -1,0 +1,188 @@
+/* Sound desk and lighting desk. Each fits into the viewport height left under the sticky stage. */
+.pult{--vyska:calc(100svh - var(--podium,58svh));--cap-w:50px;--cap-h:27px;--stin:color-mix(in srgb,var(--pult-tmavy) 72%,var(--ink));--svetlo:color-mix(in srgb,var(--pult) 35%,#fff);--sklo:var(--ink);--sklo-2:color-mix(in srgb,var(--ink) 84%,#fff);
+position:relative;min-height:var(--vyska);display:grid;gap:clamp(18px,2.6vw,48px);grid-template-columns:minmax(0,.62fr) minmax(0,1.5fr);padding:clamp(16px,2.4svh,28px) var(--okraj) 0;
+background:var(--pult);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:inset 0 3px 0 var(--svetlo)}
+.pult:empty{display:none}
+/* tabbing through a desk must not leave the focused control under the sticky stage */
+.pult :is(button,input,.pu-xy){scroll-margin:calc(var(--podium,0px) + 14px) 0 14px}
+.pult *{-webkit-tap-highlight-color:transparent}
+.pult h2{font-size:clamp(30px,min(3.3vw,5.6svh),58px)}
+.pu-text{align-self:center}
+.pu-text p{margin-top:10px;font-size:clamp(16px,1.25vw,20px);line-height:1.4;max-width:32ch}
+:where(.pult) button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+
+/* screws */
+.pu-sroub{position:absolute;width:15px;height:15px;border-radius:50%;border:2px solid var(--stin);background:linear-gradient(var(--stin),var(--stin)) center/9px 2px no-repeat,var(--pult-tmavy)}
+.pu-sroub.s0{left:18px;top:18px;transform:rotate(24deg)}.pu-sroub.s1{right:18px;top:18px;transform:rotate(-52deg)}
+.pu-sroub.s2{left:18px;bottom:60px;transform:rotate(78deg)}.pu-sroub.s3{right:18px;bottom:60px;transform:rotate(-8deg)}
+
+/* faders: a native range underneath, slot, scale and cap drawn on top */
+.pu-tah{contain:layout;position:relative;width:60px;min-width:44px;height:100%;min-height:84px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.pu-tah.drzi{cursor:grabbing}
+.pu-tah input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none;writing-mode:vertical-lr;direction:rtl}
+.pu-draha,.pu-jezdec{position:absolute;left:0;right:0;top:calc(var(--cap-h)/2);bottom:calc(var(--cap-h)/2);pointer-events:none}
+.pu-stupnice{position:absolute;left:50%;top:0;width:56px;height:100%;margin-left:-28px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2;opacity:.42}
+.pu-stupnice path{vector-effect:non-scaling-stroke}
+.pu-cisla{position:absolute;inset:0;font-weight:600;font-size:12px;line-height:0;opacity:.62;display:none}
+.pu-cisla i{position:absolute;right:calc(50% + 33px);font-style:normal}.pu-cisla i:nth-child(2){top:50%}.pu-cisla i:nth-child(3){top:100%}
+.pu-drazka{position:absolute;left:50%;top:-7px;bottom:-7px;width:8px;margin-left:-4px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--stin);overflow:hidden}
+.pu-vypln{position:absolute;inset:7px 1.500px;border-radius:3px;background:var(--zluta);transform-origin:bottom;transform:scaleY(0)}
+.pu-jezdec{will-change:transform}
+.pu-cap{position:absolute;left:50%;top:100%;width:var(--cap-w);height:var(--cap-h);margin:calc(var(--cap-h)/-2) 0 0 calc(var(--cap-w)/-2);border-radius:7px;border:3px solid var(--ink);
+background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,linear-gradient(#fff 0 26%,var(--pult) 26% 74%,#fff 74%);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 30%,transparent);transition:transform .16s var(--ven)}
+.drzi .pu-cap{transform:scale(1.07)}
+.pu-tah input:focus-visible~.pu-jezdec .pu-cap{outline:3px solid var(--teal);outline-offset:3px}
+@media(hover:hover){.pu-tah:hover:not(.drzi) .pu-cap{transform:scale(1.035)}}
+
+/* keys: a cap in a well, pressing sinks it */
+.pu-klapka{position:relative;display:block;min-height:44px;border-radius:11px;background:var(--stin)}
+.pu-klapka>span{position:absolute;inset:0;bottom:4px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;background:var(--pult);box-shadow:inset 0 2px 0 var(--svetlo);transition:transform .16s var(--ven)}
+.pu-klapka:active>span{transform:translateY(4px);transition-duration:.04s}
+.pult button:focus-visible{outline:3px solid var(--teal);outline-offset:3px;z-index:1}
+
+/* ---------- sound desk ---------- */
+.pult-zvuk{padding-bottom:clamp(16px,2.4svh,28px)}
+.pult .pu-hraj{display:inline-flex;align-items:center;gap:10px;min-height:52px;min-width:226px;margin-top:clamp(12px,2.2svh,24px);padding:0 26px 0 18px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:20px;transition:transform .16s var(--ven)}
+.pu-hraj:active{transform:scale(.97);transition-duration:.04s}
+.pu-hraj svg{width:30px;height:30px;flex:none;fill:var(--zluta);stroke:var(--zluta);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.pu-hraj svg>*{transform-origin:center;transform:scale(.3);opacity:0;transition:transform .35s var(--pruzne),opacity .15s}
+.pu-hraj[data-stav=stoji] .pu-ik-hraj,.pu-hraj[data-stav=hraje] .pu-ik-stop,.pu-hraj[data-stav=nacita] .pu-ik-nacita{transform:none;opacity:1}
+.pu-ik-nacita{fill:none;stroke-dasharray:62 38}
+.pu-hraj[data-stav=nacita] .pu-ik-nacita{animation:pu-toc 1s linear infinite}
+@keyframes pu-toc{to{transform:rotate(360deg)}}
+.pult .pu-chyba{max-width:none;font-weight:700}.pu-chyba:empty{margin:0!important}.ma-chybu .pu-text p:not(.pu-chyba){display:none}
+.pu-kanaly{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.8vw,14px)}
+.pu-kanal{--c:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:9px;padding:12px clamp(4px,.8vw,12px) clamp(5px,.8vw,12px);border-radius:14px;background:var(--pult-tmavy);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--pult-tmavy) 84%,var(--ink))}
+.pu-kanal[data-kanal=bici]{--c:var(--bici)}.pu-kanal[data-kanal=basa]{--c:var(--basa)}.pu-kanal[data-kanal=kytara]{--c:var(--kytara)}.pu-kanal[data-kanal=zpev]{--c:var(--zpev)}
+.pu-kanal[data-kanal=hlavni] .pu-tahy{grid-row:1/3}
+.pu-stitek{grid-row:3;padding:2px 0;border-radius:6px;background:var(--c);text-align:center;font-weight:700;font-size:clamp(13px,1.2vw,18px);line-height:1.5}
+.pu-tahy{display:flex;justify-content:center;gap:clamp(2px,.9vw,16px);min-height:0}
+.pu-vu{contain:layout paint;width:14px;flex:none;display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:5px;background:var(--ink)}
+.pu-vu i{flex:1;border-radius:1.500px;background:var(--kytara);opacity:.16;transition:opacity .16s linear}
+.pu-vu i:nth-child(-n+5){background:var(--zluta)}.pu-vu i:nth-child(-n+2){background:var(--bici)}
+.pu-vu i.on{opacity:.999;transition-duration:.03s} /* .999 keeps the layer, going to 1 would cost a layout every beat */
+.pu-mute svg{height:24px;width:32px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pu-mute svg path{transition:opacity .15s}
+.pu-nezni{opacity:0}
+.pu-mute>span::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--bici);opacity:0;transition:opacity .15s}
+.pu-mute svg{position:relative}
+.pu-mute[aria-pressed=true]>span{transform:translateY(2px);box-shadow:none}
+.pu-mute[aria-pressed=true]>span::before,.pu-mute[aria-pressed=true] .pu-nezni{opacity:1}
+.pu-mute[aria-pressed=true] .pu-zni{opacity:0}
+
+/* stop button for the rest of the page, in the middle: the cable runs along both sides and so does the footer */
+.pu-stop{position:fixed;left:calc(50% - 30px);bottom:max(14px,1.6vw);z-index:20;display:grid;place-items:center;width:60px;height:60px;padding:0;border:4px solid var(--zluta);border-radius:50%;background:var(--ink);cursor:pointer;opacity:0;transform:scale(.4);visibility:hidden;transition:transform .35s var(--pruzne),opacity .2s,visibility 0s .2s}
+.pu-stop.je{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.pu-stop:active{transform:scale(.94)}
+.pu-stop svg{width:32px;height:32px;fill:var(--zluta);stroke:var(--zluta);stroke-width:3.4;stroke-linejoin:round}
+
+/* ---------- lighting desk ---------- */
+.pult-svetla{--cap-w:44px;--cap-h:24px;grid-template-columns:minmax(0,.5fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;row-gap:0}
+.pult-svetla .pu-cap{background:linear-gradient(var(--zluta),var(--zluta)) center/20px 4px no-repeat,var(--sklo-2)}
+.pu-ovladani{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(104px,.19fr);gap:clamp(10px,1.2vw,20px);min-height:0}
+.pu-trojice{display:flex;gap:2px;padding:12px 8px 7px;border-radius:14px;background:var(--pult-tmavy);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--pult-tmavy) 84%,var(--ink))}
+.pu-sloupek{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:4px}
+.pu-popis{font-weight:600;font-size:14px;line-height:1.3}
+.pu-sklo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:8px clamp(10px,1vw,16px);padding:10px;border-radius:16px;background:var(--sklo);color:#fff}
+.pu-barvy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px}
+.pu-pohyby{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px}
+.pu-sklo .pu-klapka{background:#000}
+.pu-sklo .pu-klapka>span{background:var(--sklo-2);box-shadow:none}
+.pult-svetla .pu-barva>span{opacity:.24;transition:transform .16s var(--ven),opacity .35s}
+.pod-proudem .pu-barva>span{opacity:.92}
+.pod-proudem .pu-barva[aria-pressed=true]>span{opacity:1}
+.pu-barva::after,.pu-pohyb::after{content:'';position:absolute;inset:-3px -3px 1px;border-radius:13px;border:3px solid #fff;opacity:0;transform:scale(.94);transition:opacity .2s,transform .25s var(--ven);pointer-events:none}
+.pod-proudem [aria-pressed=true].pu-barva::after,.pod-proudem [aria-pressed=true].pu-pohyb::after{opacity:1;transform:none}
+.pu-klapka:active::after{transform:translateY(4px)!important;transition-duration:.04s!important}
+@media(hover:hover){.pod-proudem .pu-barva:hover>span{opacity:1}}
+.pu-pohyb>span{flex-direction:column;gap:1px;font-weight:600;font-size:clamp(13px,1vw,16px);line-height:1.15}
+.pu-pohyb svg{width:min(76%,84px);height:clamp(22px,4.6svh,50px);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;overflow:visible}
+.pu-xy{grid-column:2;grid-row:1/3;position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.pu-xy:focus-visible{outline-offset:2px}
+.pu-xy svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.pu-portal,.pu-hlavy{vector-effect:non-scaling-stroke}
+.pu-svazky{stroke:none;opacity:0}.pu-svazky path{mix-blend-mode:screen}
+.pu-portal{stroke-width:4}.pu-hlavy{stroke-width:9}
+.pu-xy .pu-kapela{inset:auto 0 6%;height:34%;stroke-width:8;fill:#000}
+.pu-mir{position:absolute;inset:0;pointer-events:none}
+.pu-mir svg{inset:0 auto auto 0;width:48px;height:48px;margin:-24px 0 0 -24px;stroke-width:3;opacity:.7;transform:scale(.82);transition:opacity .25s,transform .3s var(--pruzne)}
+.rucne .pu-mir svg{opacity:1;transform:none}.drzi .pu-mir svg{transform:scale(1.2)}
+.pu-akce{display:grid;grid-template-rows:auto auto minmax(56px,1fr);gap:8px}
+.pu-prepinac>span,.pu-oslnit>span{font-weight:700;font-size:16px;line-height:1.1}
+.pu-prepinac{min-height:46px}
+.pu-led{--sviti:0;position:relative;width:14px;height:14px;border-radius:50%;background:var(--ink);flex:none;overflow:hidden}
+.pu-led::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--kytara);opacity:var(--sviti)}
+[data-prep=blackout] .pu-led::after{background:var(--bici);transition:opacity .2s}
+[data-prep=blackout][aria-pressed=true] .pu-led{--sviti:1}
+.pu-klapka.pu-prepinac[aria-pressed=true]>span{transform:translateY(2px);background:var(--pult-tmavy);box-shadow:none}
+.pu-oslnit>span{flex-direction:column;gap:4px;background:var(--zluta);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--zluta) 50%,#fff);font-size:18px;overflow:hidden;isolation:isolate}
+.pu-zar{position:absolute;z-index:-1;inset:0;background:#fff;opacity:0}
+.pu-oslnit svg{position:relative;width:72px;height:36px;fill:none;stroke:var(--ink);stroke-width:4}
+.pu-oslnit .pu-vlakno{fill:var(--ink);stroke:none;transform-box:fill-box;transform-origin:center}
+
+/* front edge with the output socket */
+.pu-celo{grid-column:1/-1;position:relative;height:52px;margin:clamp(12px,1.8svh,20px) calc(var(--okraj)*-1) 0;background:var(--pult-tmavy);box-shadow:inset 0 3px 0 var(--stin)}
+.pu-vystup{--zdirka:42px;position:absolute;left:50%;top:50%;width:0;height:0}
+.pu-vystup>span{position:absolute;right:44px;top:-.75em;font-weight:700;font-size:16px;line-height:1.5}
+.pu-vystup .zdirka{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+
+@media(min-width:1280px){.pult-zvuk{--cap-w:56px;--cap-h:30px}.pult-zvuk .pu-tah{width:66px}.pu-cisla{display:block}}
+
+@media(min-width:900px) and (max-width:1240px) and (orientation:landscape){
+.pult-svetla{grid-template-columns:clamp(150px,18vw,230px) minmax(0,1fr);gap:0 clamp(12px,1.6vw,20px)}
+.pult-svetla .pu-text p{font-size:15px}
+.pult-svetla .pu-tah{width:48px}.pu-ovladani{grid-template-columns:auto minmax(0,1fr) 104px;gap:10px}
+.pu-sklo{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.pu-pohyby{gap:5px}.pu-pohyb>span{font-size:clamp(11.5px,1.22vw,13.5px)}.pu-prepinac>span{font-size:15px;gap:6px}
+}
+
+/* tablets: heading moves above the controls */
+@media(max-width:899px),(max-width:1099px) and (orientation:portrait){
+.pult,.pult-svetla{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;row-gap:12px}
+.pu-text{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center}
+.pult h2{font-size:clamp(24px,4.400vw,40px)}
+.pu-text p{margin-top:4px;max-width:none;font-size:clamp(14px,2.100vw,18px);grid-column:1}
+.pult .pu-hraj{grid-column:2;grid-row:1/3;margin:0}
+.pu-celo{margin-top:0}
+.pu-sroub{display:none}
+.pu-ovladani{grid-template-columns:auto minmax(0,1fr) 108px}
+.pu-tah{width:50px}
+.pu-sklo{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.pu-pohyby{gap:6px}
+}
+/* tall desks: movement keys two by two, more width for aiming */
+@media(min-width:761px) and (max-width:1099px) and (orientation:portrait){
+.pu-sklo{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.pu-pohyby{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:760px){
+.pult{--cap-w:40px;--cap-h:24px;padding:12px 14px 0;gap:8px;row-gap:8px;border-radius:18px 18px 0 0}
+.pult-zvuk{padding-bottom:12px}
+.pult-svetla{--cap-w:38px;--cap-h:22px}
+.pu-text{column-gap:10px}
+.pult h2{font-size:clamp(23px,6.700vw,34px);line-height:1.05}
+.pu-text p{font-size:14px;line-height:1.35;margin-top:2px}
+.pult-zvuk .pu-text{grid-template-columns:minmax(0,1fr)}
+.pult .pu-hraj{grid-column:1;grid-row:auto;margin-top:7px;min-height:46px;font-size:18px;justify-content:center}
+.pu-tah{width:44px}
+.pu-stupnice{width:44px;margin-left:-22px}
+.pu-kanal{gap:6px;padding:8px 4px 5px;border-radius:11px}
+.pu-tahy{gap:0}.pu-vu{width:9px;padding:2px;gap:1.500px}
+.pu-stitek{font-size:13px}
+.pu-ovladani{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:7px}
+.pu-trojice{grid-column:1;grid-row:1;padding:8px 5px 4px;gap:3px;border-radius:11px}
+.pu-popis{font-size:12px}
+.pu-sklo{display:contents}
+.pu-xy{grid-column:2;grid-row:1}
+.pu-barvy{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:7px;margin:0;border-radius:12px 12px 0 0;background:var(--sklo)}
+.pu-pohyby{grid-column:1/-1;grid-row:3;gap:6px;padding:0 7px 7px;margin-top:-7px;border-radius:0 0 12px 12px;background:var(--sklo);color:#fff}
+.pu-pohyb svg{height:20px}.pu-pohyb>span{font-size:clamp(11.5px,3.3vw,13px);gap:0}
+.pu-akce{grid-column:1/-1;grid-row:4;grid-template:auto/1fr 1fr 1fr;gap:7px}
+.pu-prepinac{min-height:44px}.pu-prepinac>span{font-size:14px;gap:6px}
+.pu-oslnit>span{flex-direction:row;font-size:16px;gap:6px}.pu-oslnit svg{width:36px;height:18px}
+.pu-celo{height:40px;margin-inline:-14px}.pu-vystup{--zdirka:34px}
+.pu-vystup>span{font-size:14px;right:34px}
+}
+@media(max-width:760px) and (max-height:760px){
+.pult{padding-top:9px;gap:6px;row-gap:6px}.pult h2{font-size:22px}.pu-text p{margin-top:0;line-height:1.25}
+.pu-ovladani{gap:5px}.pult-svetla .pu-tah{min-height:66px}.pu-trojice{padding:5px 5px 2px}.pu-barvy{padding:6px}.pu-pohyby{padding:0 6px 6px;margin-top:-5px}
+.pu-celo{height:32px}.pu-vystup{--zdirka:28px}
+}
+@media(prefers-reduced-motion:reduce){.pu-stop,.pult *,.pult *::before,.pult *::after{transition:none!important}.pu-ik-nacita{animation:none!important}}

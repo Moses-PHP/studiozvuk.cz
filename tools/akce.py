@@ -86,10 +86,23 @@ def vsech_fotek(n):
     return f"Prohlédnout všech {pocet_fotek(n)}"
 
 
+def zbytek(pomery, vyska, sirka):
+    """True when the last justified row would be too empty: stretching it to the full width would blow the photos up.
+    Mirrors flex-wrap in css/obsah.css: basis = ratio * vyska (in vw), container = sirka (in vw)."""
+    rada = 0
+    for p in pomery:
+        rada = p * vyska if rada and rada + p * vyska > sirka else rada + p * vyska
+    return 0 < rada < sirka * .6
+
+
 def udalost(a):
     e = html.escape
     fotky = [vyrob(f["soubor"], SIRKY) + (f.get("alt", ""),) for f in a["fotky"]]
     polozky = []
+    pomery = [w / h for _, _, w, h, _ in fotky]
+    if pomery[0] >= 1.3:                      # the first landscape photo has its own row
+        pomery = pomery[1:]
+    tridy = "galerie" + " zbytek" * zbytek(pomery, 34, 82) + " zbytek-m" * zbytek(pomery, 46, 84)
     for i, (stem, sirky, w, h, alt) in enumerate(fotky):
         siroka = i == 0 and w / h >= 1.3
         sizes = "(max-width: 760px) 100vw, 82vw" if siroka else "(max-width: 760px) 50vw, 30vw"
@@ -114,7 +127,7 @@ def udalost(a):
             f'    <div class="udalost-nadpis"><p class="udalost-meta">{meta}</p><h3 id="{e(a["id"])}-n">{e(a["nazev"])}</h3></div>\n'
             f'    <div class="udalost-text">{popis}{vse}</div>\n'
             f'  </header>\n'
-            f'  <ul class="galerie" role="list">\n    ' + "\n    ".join(polozky) + "\n  </ul>\n</article>")
+            f'  <ul class="{tridy}" role="list">\n    ' + "\n    ".join(polozky) + "\n  </ul>\n</article>")
 
 
 def main():

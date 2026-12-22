@@ -102,6 +102,18 @@ export async function priprav() {
   predem.catch(() => {});
 }
 
+// The same, but not while something is moving: once `smi()` holds and the page has been at rest for a moment.
+// Returns a function to be called every frame.
+export function pripravVKlidu(smi) {
+  let stoji = 0, hnulo = false, hotovo = false;
+  addEventListener('scroll', () => { hnulo = true; }, { passive: true });
+  return dt => {
+    if (hotovo) return;
+    stoji = hnulo || !smi() ? 0 : stoji + dt; hnulo = false;
+    if (stoji > .7) { hotovo = true; priprav(); }
+  };
+}
+
 function zapoj() {
   try { ac = new AudioContext({ latencyHint: 'balanced', ...(predem && { sampleRate: SR }) }); }
   catch { ac = new AudioContext({ latencyHint: 'balanced' }); }
@@ -187,8 +199,8 @@ async function prepni(co) {
     if (!ac) zapoj();
     // resume() has to be called right here inside the gesture; on iOS it may never settle, so do not wait forever
     const bezi = ac.state === 'running' ? null : ac.resume();
-    if (bezi || !smycky) stav(true);
-    await Promise.all([nacti(), Promise.race([bezi, new Promise(r => setTimeout(r, 2500))])]);
+    if (bezi || !smycky || co?.pockej) stav(true);
+    await Promise.all([nacti(), co?.pockej, Promise.race([bezi, new Promise(r => setTimeout(r, 2500))])]);
     if (tento !== pokus) return;                      // stopped or restarted meanwhile
     if (ac.state !== 'running') throw Object.assign(new Error(ac.state), { zprava: 'Prohlížeč zvuk nespustil. Zkuste to ještě jednou.' });
     spust(co?.hned); stav(false);

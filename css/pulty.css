@@ -77,6 +77,8 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 .pu-stop.je{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .pu-stop.je.nad-patou{transform:translate(var(--uhni,0),-92px)}
 @media(max-width:760px){.pu-stop{--uhni:-16.7vw}} /* between two floor lights */
+@media(max-height:480px){.pu-stop{--uhni:33.3vw}.pu-stop.je.nad-patou{transform:translate(var(--uhni),-64px)}} /* low screens: the text reaches down to the floor, so off to the side */
+@media(max-height:480px) and (max-width:760px){.pu-stop{--uhni:42vw}}
 .pu-stop:focus-visible{outline-color:#fff;box-shadow:0 0 0 9px var(--ink)} /* floats over light and dark alike */
 .pu-stop:active svg{transform:scale(.86)}
 .pu-stop svg{width:32px;height:32px;fill:var(--zluta);stroke:var(--zluta);stroke-width:3.4;stroke-linejoin:round}
@@ -215,7 +217,7 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 .pu-ovladani{grid-template-columns:auto minmax(0,1fr) 104px;grid-template-rows:minmax(0,1fr);gap:8px}
 .pu-trojice,.pu-akce,.pu-xy{grid-column:auto;grid-row:auto}
 .pu-sklo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto;gap:6px 8px;padding:6px;border-radius:12px}
-.pu-barvy{grid-area:1/1;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;background:none}.pu-pohyby{grid-area:2/1;gap:5px;padding:0;margin:0;background:none}
+.pu-barvy{grid-area:1/1;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0;background:none}.pu-pohyby{grid-area:2/1;gap:5px;padding:0;margin:0;background:none}
 .pu-pohyb svg{height:18px}.pu-pohyb>span{font-size:12px;gap:0}.pu-sklo .pu-xy{grid-area:1/2/3/3}
 .pu-akce{grid-template:repeat(3,44px)/1fr;gap:5px;align-content:center}.pu-prepinac{min-height:44px}.pu-prepinac>span{font-size:14px;gap:6px}
 .pu-oslnit>span{flex-direction:row;font-size:15px;gap:6px}.pu-oslnit svg{width:36px;height:18px}
@@ -224,6 +226,6 @@ background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,line
 @media(max-height:480px) and (min-width:560px) and (max-width:760px){
 .pult-svetla{grid-template-columns:84px minmax(0,1fr)}.pult-svetla h2{font-size:19px}.pult .pu-hraj{line-height:1.05}
 .pu-kanal:not([data-kanal=hlavni]) .pu-vu{margin-bottom:50px} /* room for the mute key */
-.pu-sklo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.pu-pohyb>span{font-size:0} /* the pictures say it, the names stay for screen readers */
+.pu-ovladani{grid-template-columns:auto minmax(0,1fr) 92px;gap:6px}.pu-sklo{grid-template-columns:minmax(0,3.2fr) minmax(0,1fr)}.pu-pohyb>span{font-size:0} /* the pictures say it, the names stay for screen readers */
 }
 @media(prefers-reduced-motion:reduce){.pu-stop,.pult *,.pult *::before,.pult *::after{transition:none!important}.pu-ik-nacita{animation:none!important}}

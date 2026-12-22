@@ -1,5 +1,6 @@
 // Station "aparatura": the PA in one stroke. The cable runs along the edges of two stacked cabinets, a moving head sits on top.
 // The lamp wakes up and lights the heading once the cable turns back below it, while the heading is still on the screen.
+// Where the text is under the drawing (phones), it wakes up as soon as the cable has passed it and lights to the sides.
 // Once the cable has been all the way round, the cones breathe too.
 // Geometry only, js/kabel.js calls these three functions: trasa() while routing, kresba() while drawing, zivot() every frame.
 import { show } from './show.js';
@@ -24,7 +25,7 @@ export function trasa(c, r, W, text, pruh) {
   const pevne = c.L - q;
   c.rovne(X(STRED), Y(HORNI)); const lampa = c.L;
   c.roh(b, Y(HORNI), b, Y(DELIC), q).roh(b, Y(DELIC), a, Y(DELIC), q);
-  const svit = c.L, horni = svit + SIRKA * K * .7;
+  const zpet = c.L, svit = text && text.t > Y(SPODNI) ? lampa : zpet, horni = zpet + SIRKA * K * .7;
   c.roh(a, Y(DELIC), a, Y(SPODNI), q);
   const spodni = c.L + (SPODNI - DELIC) * K * .35;
   let proud;
@@ -81,8 +82,9 @@ export function zivot(koren, { r, text, zleva }, W, prvek, pruzina) {
     clipPath: `polygon(${50 - u}% ${100 - p}%,${50 + u}% ${100 - p}%,100% 0,0 0)` });
   // where it looks: at the heading beside it, then up into the air on both sides
   const naText = vedle ? atan2(osa.x - (text.l + text.r) / 2, -(osa.y - (text.t * .6 + text.b * .4))) : 0;
-  const pozy = vedle ? [[-(PI - naText) * 180 / PI, BILA], [-34, 'var(--teal)'], [30, 'var(--fial)']] : [[-33, BILA], [30, 'var(--teal)'], [-12, 'var(--fial)']];
-  const spi = zleva ? 118 : -118, uhel = { x: spi, v: 0 };
+  const pozy = vedle ? [[-(PI - naText) * 180 / PI, BILA], [-50, 'var(--teal)'], [48, 'var(--fial)']] : [[-62, BILA], [62, 'var(--teal)'], [-62, 'var(--fial)']];
+  const spi = zleva ? 118 : -118, cekej = vedle ? .45 : .2,     // on a phone the lamp leaves the screen soon
+    uhel = { x: spi, v: 0 };
   let i = 0, cas = 0, clona = 0, sviti = 0, k = 0, m = 0, barva = '', posl = {};
   const pis = (e, klic, v) => { if (e && posl[klic] !== v) { posl[klic] = v; e.setAttribute('transform', v); } };
   const natoc = (a, y) => {
@@ -92,15 +94,15 @@ export function zivot(koren, { r, text, zleva }, W, prvek, pruzina) {
   const obarvi = b => { if (b !== barva) { barva = b; prvek.style.setProperty('--paprsek', b); cocka?.style.setProperty('stroke', b === BILA ? 'var(--orange)' : b); } };
   const zvets = (e, klic, z) => { if (e) { const { x, y } = e.dataset; pis(e, klic, `translate(${x} ${y}) scale(${z.toFixed(3)}) translate(${-x} ${-y})`); } };
   natoc(spi, 0); obarvi(BILA);
-  // `je`: the lamp has power, `jede`: the whole rig has it
-  return (je, jede, t, dt, klid) => {
+  // `je`: the lamp has power, `jede`: the whole rig has it, `misto`: the lamp is on the screen (0), above it (-1) or below it (1)
+  const zije = (je, jede, misto, t, dt, klid) => {
     if (klid) { obarvi(pozy[0][1]); natoc(je ? pozy[0][0] : spi, 0); kuzel.style.opacity = +je; if (cocka) cocka.style.opacity = 1; return; }
     // the lamp: closed while it turns, open while it holds
     const drzi = 4.6;
-    if (je) { cas += dt; if (cas > drzi) { cas = 0; i = (i + 1) % pozy.length; } } else { cas = 0; i = 0; }
+    if (je) { cas += dt; if (misto) { if (misto > 0 || i) cas = i = 0; else cas = min(cas, drzi - 1); } if (cas > drzi) { cas = 0; i = (i + 1) % pozy.length; } } else { cas = 0; i = 0; }
     const cil = je ? pozy[i][0] + sin(cas * 1.5) * 3.5 : spi;
-    pruzina(uhel, cil, je ? 6.5 : 4.5, .72, dt);
-    const otevri = je && abs(uhel.x - pozy[i][0]) < 9 && cas > .45 && cas < drzi - .28 ? 1 : 0;
+    pruzina(uhel, cil, je ? (vedle || i ? 6.5 : 9) : 4.5, .72, dt);
+    const otevri = je && abs(uhel.x - pozy[i][0]) < 9 && cas > (i ? .45 : cekej) && cas < drzi - .28 ? 1 : 0;
     clona += (otevri - clona) * (1 - exp(-dt * (otevri ? 7 : 13)));
     sviti += ((jede ? 1 : 0) - sviti) * (1 - exp(-dt * 4));
     if (clona < .03 && cas > .2) obarvi(pozy[i][1]);
@@ -114,4 +116,5 @@ export function zivot(koren, { r, text, zleva }, W, prvek, pruzina) {
     const o = clona.toFixed(3);
     if (o !== posl.o) { posl.o = o; kuzel.style.opacity = o; if (cocka) cocka.style.opacity = (.25 + .75 * max(clona, 0)).toFixed(3); }
   };
+  return { y: osa.y, zije };
 }

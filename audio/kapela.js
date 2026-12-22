@@ -70,7 +70,7 @@ export function obalky() {
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const nahoda = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // one-shot of `delka` seconds; fn returns the sample for time t
-const vzorek = (sr, delka, fn) => { const o = new Float32Array(sr * delka | 0); for (let i = 0; i < o.length; i++) o[i] = fn(i / sr, i); return o; };
+const vzorek = async (sr, delka, fn, pauza) => { const o = new Float32Array(sr * delka | 0); for (let i = 0; i < o.length; i++) { if (i % 2048 === 0) await pauza(); o[i] = fn(i / sr, i); } return o; };
 const dolni = (sr, f) => { const a = 1 - Math.exp(-2 * Math.PI * f / sr); let y = 0; return x => y += a * (x - y); };
 const horni = (sr, f) => { const l = dolni(sr, f); return x => x - l(x); };
 function rezonator(sr, f, b) { const r = Math.exp(-Math.PI * b / sr), c = -r * r, d = 2 * r * Math.cos(2 * Math.PI * f / sr), a = (1 - r * r) / 2; let y1 = 0, y2 = 0, x1 = 0, x2 = 0;
@@ -86,18 +86,18 @@ async function souprava(sr, pauza) {
   const r = nahoda(7), sum = () => r() * 2 - 1, TAU = 2 * Math.PI;
   const kop = () => { let f = 0; const l = dolni(sr, 3200); return vzorek(sr, .5, t => {
     f += TAU * (56 + 85 * Math.exp(-t / .024) + 300 * Math.exp(-t / .005)) / sr;
-    return Math.tanh(1.9 * Math.sin(f) * Math.exp(-t / .1) * (1 - Math.exp(-t / .0006))) * .85 * Math.min(1, (.5 - t) / .05) + l(sum()) * 1.1 * Math.exp(-t / .008); }); };
+    return Math.tanh(1.9 * Math.sin(f) * Math.exp(-t / .1) * (1 - Math.exp(-t / .0006))) * .85 * Math.min(1, (.5 - t) / .05) + l(sum()) * 1.1 * Math.exp(-t / .008); }, pauza); };
   const vir = jemny => { const m = [[186, .11, .8], [287, .07, .4], [334, .06, .34], [472, .04, .2]].map(x => [...x, 0]); const h = horni(sr, 550), l = dolni(sr, 9500), t2 = rezonator(sr, 3600, 2600);
     return vzorek(sr, .4, t => { let y = 0; for (const k of m) { k[3] += TAU * k[0] * (1 + .3 * Math.exp(-t / .009)) / sr; y += Math.sin(k[3]) * k[2] * Math.exp(-t / k[1]); }
-      const n = l(h(sum())); return (y * (jemny ? .4 : .75) + (n * .75 + t2(n) * .9) * (.55 * Math.exp(-t / .075) + .5 * Math.exp(-t / .018))) * Math.min(1, t / .0004) * Math.min(1, (.4 - t) / .08); }); };
+      const n = l(h(sum())); return (y * (jemny ? .4 : .75) + (n * .75 + t2(n) * .9) * (.55 * Math.exp(-t / .075) + .5 * Math.exp(-t / .018))) * Math.min(1, t / .0004) * Math.min(1, (.4 - t) / .08); }, pauza); };
   const kov = (delka, tau) => { const p = [[5200, 500], [7300, 420], [8900, 600], [10700, 700], [13100, 1500]].map(([f, b]) => rezonator(sr, f, b)), h = horni(sr, 5200);
-    return vzorek(sr, delka, t => { const n = sum(); let y = h(n) * .22; for (const q of p) y += q(n) * 1.1; return y * (Math.exp(-t / tau) + .5 * Math.exp(-t / .006)) * Math.min(1, t / .0007) * Math.min(1, (delka - t) / .02); }); };
+    return vzorek(sr, delka, t => { const n = sum(); let y = h(n) * .22; for (const q of p) y += q(n) * 1.1; return y * (Math.exp(-t / tau) + .5 * Math.exp(-t / .006)) * Math.min(1, t / .0007) * Math.min(1, (delka - t) / .02); }, pauza); };
   const cin = () => { const p = [...Array(26)].map(() => { const f = 700 + 9800 * r() ** 1.4; return [TAU * f / sr, r() * 6, .25 + 1.1 * r() * (1 - f / 14000)]; }), h = horni(sr, 2600), l = dolni(sr, 11000);
-    return vzorek(sr, 2.4, (t, i) => { let y = 0; for (const [w, f, d] of p) y += Math.sin(w * i + f) * Math.exp(-t / d); return (y * .035 + l(h(sum())) * (.55 * Math.exp(-t / .5) + .35 * Math.exp(-t / .06))) * Math.min(1, t / .002) * Math.min(1, (2.4 - t) / .6); }); };
+    return vzorek(sr, 2.4, (t, i) => { let y = 0; for (const [w, f, d] of p) y += Math.sin(w * i + f) * Math.exp(-t / d); return (y * .035 + l(h(sum())) * (.55 * Math.exp(-t / .5) + .35 * Math.exp(-t / .06))) * Math.min(1, t / .002) * Math.min(1, (2.4 - t) / .6); }, pauza); };
   const tom = f0 => { let f = 0, g = 0; const l = dolni(sr, 2600); return vzorek(sr, .6, t => { const w = f0 * (1 + .45 * Math.exp(-t / .03)); f += TAU * w / sr; g += TAU * w * 1.51 / sr;
-    return (Math.sin(f) * Math.exp(-t / .17) + .3 * Math.sin(g) * Math.exp(-t / .07) + l(sum()) * .5 * Math.exp(-t / .012)) * Math.min(1, t / .0008) * Math.min(1, (.6 - t) / .1); }); };
+    return (Math.sin(f) * Math.exp(-t / .17) + .3 * Math.sin(g) * Math.exp(-t / .07) + l(sum()) * .5 * Math.exp(-t / .012)) * Math.min(1, t / .0008) * Math.min(1, (.6 - t) / .1); }, pauza); };
   const s = {}, dily = { kop, vir1: () => vir(), vir2: () => vir(), vir3: () => vir(), duch: () => vir(true), hat1: () => kov(.16, .028), hat2: () => kov(.16, .034), hat3: () => kov(.16, .024), ote: () => kov(.5, .15), cin, tom1: () => tom(128), tom2: () => tom(88) };
-  for (const k in dily) { s[k] = dily[k](); await pauza(); }
+  for (const k in dily) { s[k] = await dily[k](); await pauza(); }
   return { ...s, vir: [s.vir1, s.vir2, s.vir3], hat: [s.hat1, s.hat2, s.hat3], tom: [s.tom1, s.tom2] };
 }
 

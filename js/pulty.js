@@ -2,7 +2,7 @@
 // Every value has a target (what the user asked for) and a position (where the weighted cap or dot really is);
 // the shared state always gets the position, so sound, light and the visible cap agree.
 import { show } from './show.js';
-import { skladba, priprav } from './zvuk.js';
+import { skladba, pripravVKlidu } from './zvuk.js';
 
 const svetla = show.svetla;
 const KANALY = [['bici', 'Bicí', 'bicí'], ['basa', 'Basa', 'basu'], ['kytara', 'Kytara', 'kytaru'], ['zpev', 'Zpěv', 'zpěv'], ['hlavni', 'Hlavní']];
@@ -46,7 +46,25 @@ export function init({ klid }) {
   if (zvuk) casti.push(zvukovyPult(zvuk, klid));
   if (sv) casti.push(svetelnyPult(sv, klid));
   if (zvuk || sv) plovouciStop();
+  drzPult([zvuk, sv].filter(Boolean));
   return { tik(t, dt) { for (const c of casti) c(t, dt); } };
+}
+
+// Turning a phone makes the page much shorter or longer, so the desk in view is brought back afterwards.
+function drzPult(pulty) {
+  const siroka = () => document.documentElement.clientWidth;   // innerWidth lies for a moment while a phone turns
+  let kde = null, sirka = siroka(), drzi = null, konec = 0;
+  const io = new IntersectionObserver(z => { for (const q of z) if (q.isIntersecting) kde = q.target; else if (kde === q.target) kde = null; }, { rootMargin: '-45% 0px 0px 0px', threshold: .5 });
+  for (const p of pulty) io.observe(p);
+  addEventListener('resize', () => {
+    // the new height may come in a second step, so the same desk is held for a moment
+    if (siroka() !== sirka) { sirka = siroka(); drzi = kde; konec = performance.now() + 700; }
+    if (!drzi || performance.now() > konec) return;
+    const p = drzi;
+    // to the wrapper of the sound desk, the desk itself may be stuck somewhere along it
+    const srovnej = () => (p.closest('.pult-draha') ?? p).scrollIntoView({ behavior: 'instant', block: 'start' });
+    srovnej(); requestAnimationFrame(srovnej); setTimeout(srovnej, 300);
+  });
 }
 
 // ---------- faders ----------
@@ -147,7 +165,12 @@ function zapinani(pult, klid, zapni) {
 // The same play button is on both desks, so the band can be started and stopped wherever the visitor stands.
 function hrajTlacitko(pult) {
   const b = pult.querySelector('.pu-hraj'), napis = b.querySelector('span');
-  b.addEventListener('click', () => show.emit('hrat'));   // synchronous, audio needs the user gesture
+  b.addEventListener('click', () => {
+    // On a dark stage the press plugs it in at once (kabel.js) and the count-in follows the final hit of the power-up.
+    // Emitted synchronously, audio needs the user gesture.
+    const pockej = show.naplno || show.hraje ? null : new Promise(r => { show.on('naplno', r); setTimeout(r, 4500); });
+    show.emit('hrat', { pult: true, pockej });
+  });
   show.on('hraje', (d = {}) => {
     const hraje = d.hraje ?? show.hraje;
     b.dataset.stav = d.nacita ? 'nacita' : hraje ? 'hraje' : 'stoji';
@@ -197,7 +220,8 @@ function zvukovyPult(pult, klid) {
   <div class="pu-celo"><a class="pu-dal" href="#pult-svetla"><span>Dál ke světlům</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V19M5 12.500L12 19.500L19 12.500"/></svg></a></div>`;
 
   const tahy = tahace(pult, klid, show.fader, k => show.emit('zmena', { klic: 'fader.' + k }));
-  const stav = zapinani(pult, klid, t => { tahy.uvitej(t); setTimeout(priprav, 900); });   // after the greeting, not during it
+  const stav = zapinani(pult, klid, t => tahy.uvitej(t));
+  const chystej = pripravVKlidu(() => stav.hotovo && show.naplno);   // after the power-up, not during it
 
   for (const b of pult.querySelectorAll('.pu-mute')) {
     const k = b.closest('.pu-kanal').dataset.kanal;
@@ -223,6 +247,7 @@ function zvukovyPult(pult, klid) {
   return (t, dt) => {
     stav.tik(t, dt);
     tahy.tik(t, dt);
+    chystej(dt);
     if (!stav.vidi) return;
     for (const m of metry) {
       const u = stav.hotovo ? omez(show.uroven[m.k] || 0) * tahy.zdvih(m.k) : 0;

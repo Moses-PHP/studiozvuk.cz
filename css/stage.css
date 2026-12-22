@@ -2,6 +2,11 @@
 .stage{--podium:max(220px,min(56svh,64vw));position:relative;background:var(--noc);color:#fff}
 main>.stage{padding-inline:0} /* stage and desks bring their own margins */
 .podium{position:sticky;top:0;z-index:1;height:var(--podium);overflow:clip;background:var(--noc)}
+/* The sound desk stays for a while: the plug goes in, the stage lights up and there is time for a first look at the faders,
+   all in one stop. Its wrapper is taller than the desk by --pobyt. */
+.pult-draha{--pobyt:80svh;scroll-margin-top:var(--podium)}
+.pult-draha::after{content:"";display:block;height:var(--pobyt)} /* padding would not count, a sticky box stays in the content box */
+.pult-draha>.pult{position:sticky;top:var(--podium)}
 .podium-platno{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* The invitation in the dark. It stands where the logo writes itself once the power is on. stage.js sets --logo-y and --stred. */
 .podium-vyzva{position:absolute;left:var(--stred,50%);top:var(--logo-y,40%);width:min(64%,900px);transform:translate(-50%,-50%);text-align:center;transition:opacity .25s,visibility 0s .25s}
@@ -23,4 +28,4 @@ main .podium-vyzva h2{font-size:clamp(32px,4.6vw,76px)}
 @media(max-width:760px){.stage{--podium:max(220px,38svh)}}
 /* phone on its side: a lower stage, so a whole desk fits underneath (pulty.css) */
 @media(max-height:480px) and (min-width:560px){.stage{--podium:max(130px,40svh)}}
-@media(prefers-reduced-motion:reduce){.stagebox-vyzva{animation:none}.podium-vyzva{transition:none}}
+@media(prefers-reduced-motion:reduce){.pult-draha{--pobyt:0px}.stagebox-vyzva{animation:none}.podium-vyzva{transition:none}}

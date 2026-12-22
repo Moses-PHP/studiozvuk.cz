@@ -2,6 +2,7 @@
 const posluchaci = {};
 export const show = {
   zapojeno: false,          // the cable reached the stage box, the stage has power
+  naplno: false,            // the power-up has reached its final hit, everything on the stage works
   hraje: false,             // audio is running, count-in included; until then the stage stands by
   odpocet: 0,               // stick hits left to beat one while the drummer counts in (4 to 0), otherwise 0
   solo: null,               // channel heard alone, over faders and mutes (the microphone further up the page)
@@ -25,5 +26,6 @@ export const show = {
   emit(jmeno, data) { (posluchaci[jmeno] ?? []).forEach(fn => fn(data)); },
 };
 // Events: 'zapojeno', 'hrat' (request to toggle playback, always emitted inside a user gesture; { hned: true } starts without
-// the count-in at the first sung note), 'hraje' (state changed), 'zmena' (a desk value changed), 'kontakt' (true/false: the
+// the count-in at the first sung note; { pult: true, pockej } comes from a play button of the desks, playback waits for the
+// promise `pockej`), 'naplno' (final hit of the power-up), 'hraje' (state changed), 'zmena' (a desk value changed), 'kontakt' (true/false: the
 // cable is plugged into the phone button)

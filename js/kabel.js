@@ -9,6 +9,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const PI = Math.PI, INK = 'var(--ink)', ZLUTA = 'var(--zluta)', BILA = '#fff';
 const JEDN = 36;                       // the plug is drawn for a cable 36 units thick
 const CELO = 58, DRIK = 58;            // plug units: front of the body, length of the metal part
+const ODSTUP = 7;                      // px the plug keeps from texts
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hladce = v => (v = clamp(v, 0, 1), v * v * (3 - 2 * v));
 const z1 = v => Math.round(v * 10) / 10;
@@ -260,7 +261,8 @@ export function init({ klid }) {
   function cestaA(g) {
     if (!g.lg?.w) return null;
     const { lg, k, pd, zs, apa, mik, kam, uzky } = g, X = v => lg.x + v * k, Y = v => lg.y + v * k, T = obal(g.uvodText), h = Math.hypot(90, 119);
-    const c = new Cesta(X(675), Y(371), 90 / h, 119 / h), dole = g.uvodB ?? pd?.y ?? lg.y + lg.h + vh * .3, kot = [];
+    const c = new Cesta(X(675), Y(371), 90 / h, 119 / h); c.predstih = [];
+    const dole = g.uvodB ?? pd?.y ?? lg.y + lg.h + vh * .3, kot = [];
     const vedle = T && T.l > X(640);
     const xc = vedle ? Math.max(X(700) + W / 2, Math.min(X(748), T.l - W / 2 - 16)) : T ? pruh(T, 1) : X(748);
     let yc = vedle ? Y(610) : Math.min(Y(660), T ? T.t : 1e9);
@@ -276,7 +278,7 @@ export function init({ klid }) {
       const N = obal(g.apaText), kotvy = aparatura.trasa(c, apa, W, N, pruh(N, -1)), [prvni, horni,, proud] = kotvy;
       kot.push(...kotvy);
       // the drawing is tall: the plug runs ahead down the screen, so the lamp is still in view when it wakes up
-      c.predstih = { od: prvni.od, plne: horni.at, proud: proud.at, o: clamp((apa.y + apa.h - g.apaY) / vh - pohyb.cara + .03, 0, .22) };
+      c.predstih.push({ od: prvni.od, plne: horni.at, proud: proud.at, o: clamp((apa.y + apa.h - g.apaY) / vh - pohyb.cara + .03, 0, .22) });
     }
     // portfolio, only when there is any: down its right side
     const akce = obal(g.akce);
@@ -325,13 +327,15 @@ export function init({ klid }) {
 
   // Camera, mirrored: along the handle, down to the body, round its back.
   function kamera(c, g, kot) {
-    const { kam } = g, u = kam.w / 544, X = v => kam.x + v * u, Y = v => kam.y + v * u, r = W * .5;
+    const { kam } = g, u = kam.w / 544, X = v => kam.x + v * u, Y = v => kam.y + v * u, r = W * .5, zac = c.L;
     const dx = X(118) - c.x, dy = Y(0) - c.y;
     c.krivka(X(118), Y(0), 1, 0, Math.max(dy * .6, W), clamp(dx * .62, .8 * W, Math.max(W, dy * 1.4)));
     c.rovne(X(248), Y(0));
     c.krivka(X(296), Y(104) - r, 0, 1, 34 * u, 42 * u);
     const at = c.L;
     c.roh(X(296), Y(104), X(0), Y(104), r).roh(X(0), Y(104), X(0), Y(357), r).rovne(X(0), Y(357));
+    // beside the text the camera is a long way for little height, so the plug runs ahead here as well: the picture is on when the heading is in the middle
+    if (!g.uzky) c.predstih.push({ od: zac, plne: at, proud: at + 549 * u, o: .3 });
     kot.push({ druh: 'kam', at, r: kam, od: at - kam.w * .42, do: at + kam.w * (549 / 544) + 4 }, { druh: 'kam2', at: at + 470 * u, r: kam });
     c.vpred(4);
   }
@@ -371,6 +375,7 @@ export function init({ klid }) {
     }
     for (let i = 1; i < n; i++) kr[i] = (a[i + 1] - a[i - 1]) / (2 * h);
     // Slack: none at sockets, in the drawn stations and next to anything readable; most in the middle of free runs.
+    const mimo = new Float32Array(N);                // the same for texts alone: there the plug does not swing out of corners either
     const pevne = [[-1e3, 0], [c.L0 - 1.2 * W, 1e6], ...(c.pevne ?? [])], sit = 160;
     const mrizka = new Map();
     for (const r of prekazky) for (let b = Math.floor((r.y - sit) / sit); b <= Math.floor((r.y + r.h + sit) / sit); b++) mrizka.get(b)?.push(r) ?? mrizka.set(b, [r]);
@@ -379,15 +384,19 @@ export function init({ klid }) {
       const l = i * h; let d = 1e9, volno = 120;
       for (const [p, q] of pevne) d = Math.min(d, l < p ? p - l : l > q ? l - q : 0);
       for (const r of mrizka.get(Math.floor(y[i] / sit)) ?? []) volno = Math.min(volno, Math.hypot(Math.max(r.x - x[i], 0, x[i] - r.x - r.w), Math.max(r.y - y[i], 0, y[i] - r.y - r.h)));
-      vule[i] = Math.min(hladce(d / pas), clamp((volno - W / 2 - 3) / 40, 0, 1));
+      mimo[i] = clamp((volno - W / 2 - 3) / 40, 0, 1);
+      vule[i] = Math.min(hladce(d / pas), mimo[i]);
     }
-    const m = Math.round(70 / h), hl = new Float32Array(N);        // smooth, but never above the clearance limit
-    for (let i = 0; i < N; i++) { let v = 1; for (let j = Math.max(0, i - m); j <= Math.min(n, i + m); j += 3) v = Math.min(v, vule[j]); hl[i] = v; }
-    for (let k = 0; k < 2; k++) { let sum = 0; const zdroj = k ? vule : hl, cil = k ? hl : vule; const r = m >> 1; for (let i = -r; i < N; i++) { sum += zdroj[Math.min(n, i + r)] - (i - r - 1 >= 0 ? zdroj[i - r - 1] : zdroj[0]); if (i === -r) sum = zdroj[0] * (2 * r + 1); if (i >= 0) cil[i] = clamp(sum / (2 * r + 1), 0, 1); } }
+    const m = Math.round(70 / h), uhlad = pole => {                // smooth, but never above the clearance limit
+      const hl = new Float32Array(N);
+      for (let i = 0; i < N; i++) { let v = 1; for (let j = Math.max(0, i - m); j <= Math.min(n, i + m); j += 3) v = Math.min(v, pole[j]); hl[i] = v; }
+      for (let k = 0; k < 2; k++) { let sum = 0; const zdroj = k ? pole : hl, cil = k ? hl : pole; const r = m >> 1; for (let i = -r; i < N; i++) { sum += zdroj[Math.min(n, i + r)] - (i - r - 1 >= 0 ? zdroj[i - r - 1] : zdroj[0]); if (i === -r) sum = zdroj[0] * (2 * r + 1); if (i >= 0) cil[i] = clamp(sum / (2 * r + 1), 0, 1); } }
+      return hl;
+    };
     // Straight runs need far fewer vertices.
     const uzly = new Uint8Array(N);
     for (let i = 0, posl = -9; i < N; i++) if (i - posl >= 6 || Math.abs(kr[i]) > 1 / 900 || i === n) { uzly[i] = 1; posl = i; }
-    Object.assign(s, { on: true, c, n, h, L: c.L0, x, y, nx, ny, a, kr, vule: hl, uzly, dir: { x: c.sx, y: c.sy, u: a[n] } });
+    Object.assign(s, { on: true, c, n, h, L: c.L0, x, y, nx, ny, a, kr, vule: uhlad(vule), mimo: uhlad(mimo), uzly, dir: { x: c.sx, y: c.sy, u: a[n] } });
     // y extent of blocks, to find the visible part quickly
     s.bloky = [];
     for (let i = 0; i < N; i += 32) { let p = 1e9, q = -1e9; for (let j = i; j <= Math.min(n, i + 32); j++) { p = Math.min(p, y[j]); q = Math.max(q, y[j]); } s.bloky.push([p, q]); }
@@ -396,11 +405,11 @@ export function init({ klid }) {
   // Scroll position for every sample: follows the height of the path, sideways runs and loops are spread out evenly,
   // always increasing. The rounding at the end makes the plug speed up and slow down gradually between the two.
   function mapuj(s, nejpozdeji) {
-    const p = s.c.predstih, napred = l => p ? p.o * hladce((l - p.od + vh * .3) / (p.plne - p.od + vh * .3)) * hladce(1 - (l - p.proud) / (vh * 1.2)) : 0;
+    const pr = s.c.predstih ?? [], napred = l => pr.reduce((v, p) => Math.max(v, p.o * hladce((l - p.od + vh * .3) / (p.plne - p.od + vh * .3)) * hladce(1 - (l - p.proud) / (vh * 1.2))), 0);
     const N = s.n + 1, M = new Float32Array(N), o = Math.round(W / s.h), a = new Float32Array(N), b = new Float32Array(N), nL = Math.min(s.n, Math.round(s.L / s.h));
     const raw = i => s.y[i] - vh * (pohyb.cara + napred(i * s.h));
     // least scroll spent on each step: more of it in tight bends, a heavy plug takes them slowly
-    for (let i = 1; i < N; i++) { const uhel = Math.abs(s.a[Math.min(s.n, i + o)] - s.a[Math.max(0, i - o)]) / 2; const q = p && i * s.h > p.od && i * s.h < p.proud ? .62 : 1; M[i] = M[i - 1] + s.h / pohyb.maxRychlost * (1 + pohyb.brzda * uhel) * q; }
+    for (let i = 1; i < N; i++) { const uhel = Math.abs(s.a[Math.min(s.n, i + o)] - s.a[Math.max(0, i - o)]) / 2; const l = i * s.h, q = pr.some(p => l > p.od && l < p.proud) ? .62 : 1; M[i] = M[i - 1] + s.h / pohyb.maxRychlost * (1 + pohyb.brzda * uhel) * q; }
     for (let i = 0; i < N; i++) a[i] = i ? Math.max(raw(i), a[i - 1] + M[i] - M[i - 1]) : raw(0);
     for (let i = s.n; i >= 0; i--) b[i] = i < s.n ? Math.min(raw(i), b[i + 1] - M[i + 1] + M[i]) : raw(s.n);
     for (let i = 0; i < N; i++) a[i] = Math.min((a[i] + b[i]) / 2, nejpozdeji - M[nL] + M[i]);
@@ -493,6 +502,9 @@ export function init({ klid }) {
     const drive = { a: A.on ? A.cur.x - (A.cilL ?? A.cur.x) : null, b: B.on ? B.cur.x - (B.cilL ?? B.cur.x) : null };
     A.on = B.on = false;
     if (c) { c.pevne = c.kotvy.filter(k => k.do).map(k => [k.od, k.do]); rozvzorkuj(A, c, g, prekazky); A.zdirka = c.S?.e; mapuj(A, (g.pd ? g.pd.y : 1e9) - vh * .04); kresliStanice(c.kotvy); }
+    // line boxes are taller than the letters in them
+    const texty = prekazky.filter(r => r.x > -200 && r.y > (g.uvodB ?? 0)).map(r => ({ x: r.x, y: r.y + r.h * .15, w: r.w, h: r.h * .7 }));
+    A.texty = texty; B.texty = texty.filter(r => !g.zk || r.y > g.zk.y + g.zk.rz * 3 || r.y + r.h < g.zk.y - g.zk.rz * 1.5);
     if (d) { rozvzorkuj(B, d, g, prekazky); B.zdirka = d.S?.e; mapuj(B, maxS - Math.max(6, vh * .05)); }
     if (!A.on) A.vrstvy.forEach(v => { v.g.style.display = 'none'; });
     // clipping: above the stage / inside the sticky stage / on the light desk / below the stage
@@ -559,11 +571,13 @@ export function init({ klid }) {
 
   // ------------------------------------------------------------------ one frame
   const pruves = { x: 0, v: 0 };
+  let spech = false;                                // a play button of a desk was pressed on the dark stage: go in now, wherever the page is
+  show.on('hrat', d => { if (d?.pult && !show.hraje) spech = true; });
   let predS = sy, rych = 0, vlna = 0, fazeVlny = 0, klidCas = 0, signal = 0, klidSignal = 0, fazeKlidu = 0, zkouska = false, cas = 0;
 
   function pohni(s, dt) {
     const c = s.cur, dokovat = !!s.c.S, blizko = s.L - (s.c.mezera ?? 0);
-    s.cilL = cil(s, sy);
+    s.cilL = s === A && spech ? s.L : cil(s, sy);
     if (s.hned) { s.hned = false; c.x = s.L; c.v = 0; s.blend = 1; s.uhel.x = s.dir.u; zapojen(s, true); }
     if (s.stav === 'zapojeny') {
       if (s === B && s.cilL < s.L - 140 && !klid.matches) odpojen(s);
@@ -606,20 +620,58 @@ export function init({ klid }) {
     if (Math.abs(s.uhel.x - tah) > 1.5 * PI) s.uhel.x += Math.round((tah - s.uhel.x) / (2 * PI)) * 2 * PI;   // jumped over a loop, no need to spin through it
     const kyv = pohyb.prevaha * Math.cos(tah) * w + clamp(s.bok.v * .0016, -.35, .35) * w;
     pruzina(s.uhel, tah + kyv, pohyb.natoceni * (1 + s.blend), pohyb.natoceniUtlum + s.blend * .4, dt);
+    vyhni(s, tah, dt);
   }
 
   // Displacement of the loose cable at sample i, along the normal.
   const vych = (s, i, l) => s.vule[i] * (s.ny[i] * pruves.x + (vlna > .01 ? vlna * pohyb.vlna * Math.sin(l * 2 * PI / pohyb.vlnaDelka + fazeVlny) : 0));
-  const TAPER = 280;
+  const TAPER = 280, bokem = (s, l) => s.bok.x * s.mimo[Math.min(s.n, Math.round(s.cur.x / s.h))] * hladce(1 - (s.cur.x - l) / TAPER) * Math.min(1, l / 200);
   function bod(s, l, out) {
     const f = clamp(l / s.h, 0, s.n), i = Math.min(s.n - 1, Math.floor(f)), t = f - i;
-    const o = vych(s, i, l) + s.bok.x * hladce(1 - (s.cur.x - l) / TAPER) * Math.min(1, l / 200);
+    const o = vych(s, i, l) + bokem(s, l);
     out.x = s.x[i] + (s.x[i + 1] - s.x[i]) * t + s.nx[i] * o;
     out.y = s.y[i] + (s.y[i + 1] - s.y[i]) * t + s.ny[i] * o;
     out.i = i;
     return out;
   }
   const P = {}, Q = {};
+
+  // A swinging plug leans on the edge of the screen, it never leaves it.
+  function uOkraje(x, cs, sn) {
+    const tx = 118 * U * cs, bx = CELO * U * cs, bok = 29.5 * U * Math.abs(sn), hrot = 8 * U * Math.abs(sn);
+    const l = Math.min(-bok, bx - bok, tx - hrot), r = Math.max(bok, bx + bok, tx + hrot);
+    return clamp(x, 2 - l, Math.max(2 - l, sirka - 2 - r));
+  }
+  // Free space around the plug standing at `P` and turned by `u`, less than zero is an overlap.
+  function odstup(blizke, u) {
+    const cs = Math.cos(u) * U, sn = Math.sin(u) * U, x0 = uOkraje(P.x, cs / U, sn / U); let d = 1e9;
+    for (const r of blizke) for (let i = 0; i <= 12; i++) {
+      const l = i * 9.8, x = x0 + cs * l, y = P.y + sn * l;
+      d = Math.min(d, Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - y, 0, y - r.y - r.h)) - (l < 62 ? 29.5 : 11) * U);
+    }
+    return d;
+  }
+  // The swinging plug never crosses a text: when it would, it leans on it and turns only as far as there is room.
+  // `tah` is the direction of the route, whose lane is measured to be free.
+  function vyhni(s, tah, dt) {
+    if (s.stav !== 'volny' || klid.matches || !s.texty) return;
+    bod(s, s.cur.x, P);
+    const dosah = 118 * U + ODSTUP, blizke = s.texty.filter(r => P.x > r.x - dosah && P.x < r.x + r.w + dosah && P.y > r.y - dosah && P.y < r.y + r.h + dosah);
+    if (!blizke.length) return;
+    const od = s.uhel.x, ma = odstup(blizke, od), vcas = 2 * ODSTUP;
+    if (ma >= vcas) return;
+    const treba = Math.min(ODSTUP, odstup(blizke, tah));
+    if (treba < ODSTUP - 1) {                       // in a tight bend not even the route has room for a straight plug: turn in good time to the nearest side with more of it
+      let nej = ma, kam = od;
+      for (let i = 1; i <= 12 && nej < vcas; i++) for (const u of [od - i * .06, od + i * .06]) { const d = odstup(blizke, u); if (d > nej + .3) { nej = d; kam = u; } }
+      if (nej > treba) { s.uhel.x += clamp(kam - od, -16 * dt, 16 * dt); return; }
+    }
+    if (ma >= ODSTUP) return;
+    let p = 0, q = 1;                               // share of the way back to the route
+    for (let i = 0; i < 9; i++) { const f = (p + q) / 2; if (odstup(blizke, od + (tah - od) * f) >= treba) q = f; else p = f; }
+    s.uhel.x = od + (tah - od) * q;
+    if ((tah - od) * s.uhel.v < 0) s.uhel.v = 0;
+  }
 
   function kresli(s, y0, y1, vidi) {
     // visible part of the route, in blocks
@@ -637,17 +689,13 @@ export function init({ klid }) {
     const J = Math.min(s.cur.x, 2.3 * W), lj = s.cur.x - J, konec = q >= posl;
     let d = '', i = p * 32; const cilI = konec ? Math.floor(lj / s.h) : Math.min(s.n, (q + 1) * 32);
     for (let prvni = true; i <= cilI; i++) if (prvni || s.uzly[i] || i === cilI) {
-      const l = i * s.h, o = vych(s, i, l) + (s.bok.x && l > s.cur.x - TAPER ? s.bok.x * hladce(1 - (s.cur.x - l) / TAPER) * Math.min(1, l / 200) : 0);
+      const l = i * s.h, o = vych(s, i, l) + (s.bok.x && l > s.cur.x - TAPER ? bokem(s, l) : 0);
       d += (prvni ? 'M' : 'L') + z1(s.x[i] + s.nx[i] * o) + ' ' + z1(s.y[i] + s.ny[i] * o);
       prvni = false;
     }
     bod(s, s.cur.x, P);
     const cs = Math.cos(s.uhel.x), sn = Math.sin(s.uhel.x);
-    if (konec) {                                    // a swinging plug leans on the edge of the screen, it never leaves it
-      const tx = 118 * U * cs, bx = CELO * U * cs, bok = 29.5 * U * Math.abs(sn), hrot = 8 * U * Math.abs(sn);
-      const l = Math.min(-bok, bx - bok, tx - hrot), r = Math.max(bok, bx + bok, tx + hrot);
-      P.x = clamp(P.x, 2 - l, Math.max(2 - l, sirka - 2 - r));
-    }
+    if (konec) P.x = uOkraje(P.x, cs, sn);
     if (konec) {                                    // the end of the cable follows the plug, not the other way round
       bod(s, lj, Q);
       const u = s.a[Q.i], r = J * .36;
@@ -712,7 +760,7 @@ export function init({ klid }) {
     stanice.forEach(s => {
       const je = A.on && A.cur.x >= s.at;
       if (je !== s.je) { s.je = je; s.prvek?.classList.toggle('stoji', je); for (const g of s.g) g.classList.toggle('je', je); }
-      if (s.zivot && s.y1 > sy - 40 && s.y0 < sy + vh + 40) s.zivot(A.cur.x >= s.kotva.svit, A.cur.x >= s.proud, t, dt, klid.matches);
+      if (s.zivot && s.y1 > sy - 40 && s.y0 < sy + vh + 40) s.zivot.zije(A.cur.x >= s.kotva.svit, A.cur.x >= s.proud, s.zivot.y > sy + vh ? 1 : s.zivot.y < sy ? -1 : 0, t, dt, klid.matches);
       if (!je || !s.r || s.y1 < sy - 40 || s.y0 > sy + vh + 40) return;
       if (s.eHladina) {
         // the voice when the band plays, before it every mark that passes under the capsule lifts the level

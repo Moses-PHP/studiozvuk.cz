@@ -505,12 +505,16 @@ export function init({ klid }) {
   // Loaded below the stage: no cable show to wait for, just be on.
   if (sekce) { const po = new IntersectionObserver(z => { const q = z[0]; if (q.boundingClientRect.top < -40) { preskoceno = true; proud = KONEC; } po.disconnect(); }); po.observe(sekce); }
   if (sekce) new IntersectionObserver(z => pod.classList.toggle('nahore', z.at(-1).isIntersecting), { rootMargin: '0px 0px -99% 0px' }).observe(sekce);   // the stage sits at the top of the screen
-  const KONEC = 2.6, maProud = () => show.zapojeno || preskoceno || klid.matches;
+  // The power-up is written on a time line of 2.6 s and played a little faster, so that its final hit still comes over the sound desk.
+  const KONEC = 2.6, TEMPO = 1.25, maProud = () => show.zapojeno || preskoceno || klid.matches;
 
   // whoever touches the lighting desk gets the full light, band or no band
   show.on('zmena', d => { if (d?.klic?.startsWith('svetla.')) osvetlovac = true; });
+  // a play button of a desk on the dark stage: the cable goes in at once, and should there be none, the stage starts on its own
+  show.on('hrat', d => { if (d?.pult && !show.hraje && !maProud()) setTimeout(() => { preskoceno = true; }, 1600); });
   show.on('hraje', d => { nacita = !!d?.nacita; });   // preparing the sound may stall a few frames, that says nothing about drawing
 
+  let naSucho = 0, predY = 0;
   // --- one step of the show
   function stav(t, dt) {
     dt = max(0, dt); const kl = klid.matches ? 0 : 1, U = {}; for (const k in show.uroven) U[k] = klid.matches ? 0 : omez(show.uroven[k]);
@@ -522,7 +526,8 @@ export function init({ klid }) {
     klep += ((nastup || odpocet > .75 ? 1 : 0) - klep) * krok(dt, .09);
     const s = show.svetla, zap = maProud(); cas = klid.matches ? 0 : cas + dt; pod.classList.toggle('proud', zap);
     // The camera further up the page films the stage before the visitor plugs it in; that picture is always lit.
-    const naKameru = show.kamera && !viditelne && !zap, bylo = proud; proud = klid.matches || naKameru ? KONEC : omez(proud + (zap ? dt : -dt * 3), 0, KONEC);
+    const naKameru = show.kamera && !viditelne && !zap, bylo = proud; proud = klid.matches || naKameru ? KONEC : omez(proud + (zap ? dt * TEMPO : -dt * 3), 0, KONEC);
+    if (!show.naplno && zap && proud >= 2.05) { show.naplno = true; show.emit('naplno'); }
     // the last hit of the power-up: full light, blinders, the crowd goes up
     if (bylo < 2.05 && proud >= 2.05 && zap && viditelne && kl) { slava = naraz1 = 1; cinely.forEach((q, i) => { q[1] += i % 2 ? -1 : 1; }); } slava *= exp(-dt / 1.5); if (slava < .004) slava = 0;
     // should the cable never arrive, the show must go on
@@ -553,6 +558,11 @@ export function init({ klid }) {
     tik(t, dt) {
       stav(t, dt); if (!R) return;
       if (!viditelne) { // only the camera display up the page is watching, at the pace of video
+        if (!show.kamera && !kamera.snimek && !klid.matches) { // the very first picture is slow, so it is drawn ahead while the page is at rest
+          naSucho = scrollY === predY ? naSucho + dt : 0; predY = scrollY;
+          if (naSucho > 1.5 && t > 3.5) { const p = proud; proud = KONEC; kresli(); proud = p; createImageBitmap(platno, 0, 0, 8, 8).then(b => b.close(), () => {}); }   // the copy makes the browser really paint it
+          return;
+        }
         if (!show.kamera || klid.matches && kamera.snimek) return;
         if ((kameraCas += dt) < .037 && kamera.snimek) return;
         kameraCas = 0; kresli(); return;

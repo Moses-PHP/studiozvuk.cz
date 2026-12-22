@@ -21,10 +21,11 @@ CIL_LUFS, STROP_DB = -16.0, -1.5
 PRIPONY = {'.wav', '.wave', '.aif', '.aiff', '.flac', '.w64', '.caf', '.mp3', '.m4a', '.ogg', '.opus'}
 # order matters: "bass drum" is a drum and "baskytara" is a bass
 SLOVA = (
-    ('bici', r'bici|drum|kick|kopak|velky ?buben|buben|bubny|snare|virbl|maly ?bub|hi ?hat|hajtk|overhead|tom ?tom|cinel|cymbal|perc|perk|cajon|shaker|tambur|crash|ride|beat|\b(bd|sd|sn|hh|hat|hats|oh|tom|toms|tomy|kit|room)\b'),
-    ('basa', r'bas|\bsub\b'),
+    ('bici', r'bici|drum|kick|kopak|velky ?buben|buben|bubny|snare|virbl|maly ?bub|hi ?hat|hajtk|overhead|tom ?tom|cinel|cymbal|perc|perk|cajon|shaker|tambur|\b(bd|sd|sn|hh|hat|hats|oh|tom|toms|tomy|kit)\b'),
+    ('basa', r'bas(?!ic)|\bsub\b'),
     ('zpev', r'zpev|vocal|vokal|\b(voc|vox|bv|bgv|lead ?v\w*)\b|hlas|sbor|choir|backing|singer'),
     ('kytara', r'kytar|guit|\b(gtr|git|gt|ac|el|egt|agt)\b|klav|piano|keys|keyb|synt|organ|varhan|housl|violin|viola|strings|smycc|cello|harmon|akord|trub|trump|sax|flet|flute|lead|riff|ukul|banjo|mandol|pad\b'),
+    ('bici', r'crash|ride|beat|\broom\b'),        # words that also turn up in names of other tracks, so they come last
 )
 CELEK = r'\b(mix|master|mixdown|premaster|2mix|instrumental)\b'
 

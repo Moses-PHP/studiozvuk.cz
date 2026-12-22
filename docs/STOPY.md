@@ -5,6 +5,7 @@ Mixpult na webu má čtyři kanály: **Bicí, Basa, Kytara, Zpěv**. Dokud nedod
 ## 1. Vyberte úsek
 - Celé takty, ideálně **8 taktů** (podle tempa 12 až 20 s), kde hrají všichni čtyři. Refrén funguje nejlíp.
 - Skladba musí být nahraná **na metronom a v jednom tempu**, jinak smyčka nebude navazovat.
+- Úsek musí začínat na první dobu: web před něj přidá čtyři údery paliček.
 - Konec úseku má přirozeně přecházet na jeho začátek. Vyzkoušíte v DAW se zapnutým opakováním.
 
 ## 2. Exportujte stopy (REAPER)
